@@ -6,3 +6,4 @@ logs/
 .pipeline.lock
 .DS_Store
 Thumbs.db
+rapport_sante.txt

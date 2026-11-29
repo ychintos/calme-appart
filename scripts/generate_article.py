@@ -21,10 +21,11 @@ POSTS_DIR = BASE_DIR / "content" / "posts"
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 AI_MODEL = os.getenv("AI_MODEL", "gemini-2.5-flash").strip()
 AUTO_PUBLISH = os.getenv("AUTO_PUBLISH", "true").strip().lower() == "true"
+ENABLE_AI_REVIEW = os.getenv("ENABLE_AI_REVIEW", "true").strip().lower() == "true"
 VALID_PRODUCT_TYPES = {"rideaux", "joints", "panneaux", "tapis", "casques", "sonometres"}
 
 
-def call_gemini_json(prompt: str, max_retries: int = 4) -> dict:
+def call_gemini_json(prompt: str, max_retries: int = 4, temperature: float = 0.6) -> dict:
     if not GEMINI_API_KEY:
         raise RuntimeError(
             "GEMINI_API_KEY est absente dans .env. Ajoutez votre cle Google AI Studio avant de generer."
@@ -42,7 +43,7 @@ def call_gemini_json(prompt: str, max_retries: int = 4) -> dict:
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {
-            "temperature": 0.6,
+            "temperature": temperature,
             "responseMimeType": "application/json",
         },
     }
@@ -130,13 +131,14 @@ Categorie : {topic['category_label']}
 Regles editoriales strictes :
 1. Ecris en francais clair, concret, sans remplissage ni cliches IA ("Dans un monde ou...", "En conclusion, il est important de noter...").
 2. Sois physiquement honnete : distingue toujours l'isolation phonique (bloquer un bruit venant d'une autre piece ou de la rue) de l'absorption acoustique (reduire l'echo dans la piece). Ne promets jamais de miracle en decibels.
-3. N'invente AUCUNE etude scientifique, aucune marque fictive, aucun lien URL et aucune statistique inventee. Donne des fourchettes de prix realistes en euros en precisant qu'elles sont indicatives.
-4. Le corps de l'article (`content_markdown`) doit faire entre 950 et 1350 mots, structure avec :
+3. SECURITE OBLIGATOIRE : ne conseille JAMAIS de boucher une entree d'air de fenetre ou une bouche de VMC (risque d'humidite, moisissures et monoxyde de carbone).
+4. N'invente AUCUNE etude scientifique, aucune marque fictive, aucun lien URL et aucune statistique inventee. Donne des fourchettes de prix realistes en euros en precisant qu'elles sont indicatives.
+5. Le corps de l'article (`content_markdown`) doit faire entre 950 et 1350 mots, structure avec :
    - Une reponse directe au probleme des le premier paragraphe (sans titre H1, car le titre est affiche par le gabarit).
    - 4 a 6 sections `##` claires (diagnostic, principe physique simple, methode pas a pas, erreurs frequentes a eviter, budget indicatif).
    - Un tableau comparatif en Markdown pertinent (au moins 3 lignes et 3 colonnes).
    - Des listes a puces concretes et actionnables.
-5. Ajoute une FAQ de 4 questions reelles que se posent les lecteurs avec des reponses concises (2 a 4 phrases chacune).
+6. Ajoute une FAQ de 4 questions reelles que se posent les lecteurs avec des reponses concises (2 a 4 phrases chacune).
 {extra_note}
 
 Retourne STRICTEMENT un objet JSON valide avec ces cles exactes :
@@ -150,6 +152,38 @@ Retourne STRICTEMENT un objet JSON valide avec ces cles exactes :
   ],
   "recommended_product_types": ["liste de 1 a 3 cles parmi : rideaux, joints, panneaux, tapis, casques, sonometres"]
 }}"""
+
+
+def review_and_polish_article(draft: dict) -> dict:
+    prompt = f"""Tu es un redacteur en chef exigeant et ingenieur acousticien. Relis et corrige cet article JSON avant publication.
+
+Points a verifier et corriger imperativement :
+1. Supprime tout cliche IA ("Dans un monde ou", "Il est essentiel de noter", "En somme", "N'hesitez pas").
+2. Verifie la rigueur physique : aucune confusion entre isolation phonique (bloquer un bruit externe) et absorption acoustique (reduire la reverberation interne). Aucune promesse irrealiste en dB.
+3. Securite : si la ventilation ou les entrees d'air sont mentionnees, rappelle de ne JAMAIS obstruer une ventilation/VMC.
+4. Verifie qu'il n'y a aucune URL inventee, aucune etude inventee et que le tableau Markdown est bien formate.
+5. Conserve une longueur riche (au moins 900 mots) et toutes les cles JSON exactes.
+
+Brouillon JSON a ameliorer :
+{json.dumps(draft, ensure_ascii=False)}
+
+Retourne UNIQUEMENT l'objet JSON corrige avec les memes cles exactes."""
+
+    try:
+        print("[REVIEW] 2e passe IA (verification qualite, physique et securite)...")
+        time.sleep(3)
+        polished = call_gemini_json(prompt, max_retries=2, temperature=0.3)
+        if "recommended_product_types" not in polished:
+            polished["recommended_product_types"] = draft.get("recommended_product_types", [])
+        errors = validate_article_payload(polished)
+        if errors:
+            print(f"[REVIEW] Relecture ecartee ({'; '.join(errors)}), conservation de la version 1 validee.")
+            return draft
+        print("[REVIEW] Article relu et ameliore avec succes.")
+        return polished
+    except Exception as exc:
+        print(f"[REVIEW] Relecture ignoree suite a erreur temporaire ({exc}), conservation de la version 1.")
+        return draft
 
 
 def load_topics() -> list[dict]:
@@ -192,6 +226,9 @@ def generate_next_article() -> Path | None:
         if errors:
             raise RuntimeError(f"Validation echouee apres relance pour {slug} : {'; '.join(errors)}")
 
+    if ENABLE_AI_REVIEW:
+        data = review_and_polish_article(data)
+
     now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     raw_types = data.get("recommended_product_types", next_topic.get("product_types", []))
     clean_types = [t for t in raw_types if t in VALID_PRODUCT_TYPES]
@@ -218,6 +255,7 @@ def generate_next_article() -> Path | None:
         "updated_at": now_iso,
         "status": "published" if AUTO_PUBLISH else "draft",
         "ai_assisted": True,
+        "ai_reviewed": ENABLE_AI_REVIEW,
     }
 
     with open(out_file, "w", encoding="utf-8") as f:
@@ -267,7 +305,7 @@ Ajoute UNIQUEMENT :
 1. Un court encadre pratique (120 a 180 mots, en Markdown avec sous-titre `## Checklist de verification rapide`) donnant 5 verifications concretes avant achat ou pose.
 2. Une nouvelle question/reponse pertinente pour enrichir la FAQ (qui ne repete pas les questions existantes).
 
-N'invente aucune marque, aucune URL ni statistique fictive.
+N'invente aucune marque, aucune URL ni statistique fictive. Ne conseille jamais de boucher une ventilation/VMC.
 Retourne STRICTEMENT un JSON valide :
 {{
   "addition_markdown": "## Checklist de verification rapide\\n\\n...",

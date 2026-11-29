@@ -96,11 +96,14 @@ def git_publish(commit_msg: str) -> None:
         logger.warning("Aucun remote GitHub 'origin' configure. Commit local cree, push ignore.")
         return
 
+    pull_res = run_cmd([GIT_EXE, "pull", "--rebase", "origin", "main"], check=False)
+    if pull_res.returncode != 0:
+        logger.warning("Pull --rebase echoue, annulation du rebase pour garder le depot propre.")
+        run_cmd([GIT_EXE, "rebase", "--abort"], check=False)
+
     push_res = run_cmd([GIT_EXE, "push", "origin", "HEAD"], check=False)
     if push_res.returncode != 0:
-        logger.error(
-            "Echec du git push (verifier la connexion Internet ou l'authentification GitHub)."
-        )
+        logger.error("Echec du git push (verifier la connexion Internet ou l'authentification GitHub).")
     else:
         logger.info("Site pousse sur GitHub avec succes.")
 
@@ -109,7 +112,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Orchestrateur du site de niche")
     parser.add_argument(
         "--mode",
-        choices=["bootstrap", "generate", "refresh", "build"],
+        choices=["bootstrap", "generate", "refresh", "build", "maintenance"],
         required=True,
     )
     args = parser.parse_args()
@@ -126,6 +129,8 @@ def main() -> None:
             run_cmd([py, str(BASE_DIR / "scripts" / "build_site.py")])
 
         elif args.mode == "generate":
+            # Recharge automatiquement la file de sujets si < 5 en attente
+            run_cmd([py, str(BASE_DIR / "scripts" / "refill_topics.py")], check=False)
             run_cmd([py, str(BASE_DIR / "scripts" / "generate_article.py"), "--count", "1"])
             run_cmd([py, str(BASE_DIR / "scripts" / "build_site.py")])
             git_publish(f"Nouvel article publie ({today})")
@@ -134,10 +139,14 @@ def main() -> None:
             run_cmd([py, str(BASE_DIR / "scripts" / "generate_article.py"), "--refresh"])
             run_cmd([py, str(BASE_DIR / "scripts" / "build_site.py")])
             git_publish(f"Mise a jour hebdomadaire du site ({today})")
+            run_cmd([py, str(BASE_DIR / "scripts" / "maintenance.py")], check=False)
 
         elif args.mode == "build":
             run_cmd([py, str(BASE_DIR / "scripts" / "build_site.py")])
             git_publish(f"Reconstruction manuelle du site ({today})")
+
+        elif args.mode == "maintenance":
+            run_cmd([py, str(BASE_DIR / "scripts" / "maintenance.py")])
 
         logger.info("Pipeline termine avec succes (mode=%s).", args.mode)
     except Exception as exc:
