@@ -85,6 +85,7 @@ def git_publish(commit_msg: str) -> None:
         logger.error("Echec du git push.")
     else:
         logger.info("Site pousse sur GitHub avec succes.")
+        run_cmd([sys.executable, str(BASE_DIR / "scripts" / "indexnow_ping.py")], check=False)
 
 
 def main() -> None:
@@ -105,6 +106,7 @@ def main() -> None:
             if fetch_script.exists():
                 run_cmd([py, str(fetch_script)], check=False)
             run_cmd([py, str(BASE_DIR / "scripts" / "build_site.py")])
+            run_cmd([py, str(BASE_DIR / "scripts" / "generate_pins.py")], check=False)
 
         elif args.mode == "generate":
             if (BASE_DIR / "scripts" / "refill_topics.py").exists():
@@ -113,6 +115,7 @@ def main() -> None:
             if fetch_script.exists():
                 run_cmd([py, str(fetch_script)], check=False)
             run_cmd([py, str(BASE_DIR / "scripts" / "build_site.py")])
+            run_cmd([py, str(BASE_DIR / "scripts" / "generate_pins.py")], check=False)
             git_publish(f"Nouvel article publie ({today})")
 
         elif args.mode == "refresh":
@@ -120,6 +123,7 @@ def main() -> None:
             if fetch_script.exists():
                 run_cmd([py, str(fetch_script)], check=False)
             run_cmd([py, str(BASE_DIR / "scripts" / "build_site.py")])
+            run_cmd([py, str(BASE_DIR / "scripts" / "generate_pins.py")], check=False)
             git_publish(f"Mise a jour hebdomadaire du site ({today})")
             if (BASE_DIR / "scripts" / "maintenance.py").exists():
                 run_cmd([py, str(BASE_DIR / "scripts" / "maintenance.py")], check=False)
@@ -128,6 +132,7 @@ def main() -> None:
             if fetch_script.exists():
                 run_cmd([py, str(fetch_script)], check=False)
             run_cmd([py, str(BASE_DIR / "scripts" / "build_site.py")])
+            run_cmd([py, str(BASE_DIR / "scripts" / "generate_pins.py")], check=False)
             git_publish(f"Reconstruction du site ({today})")
 
         elif args.mode == "maintenance":

@@ -1,0 +1,10 @@
+{
+  "subreddits": [
+    "brico",
+    "immobilier",
+    "travaux"
+  ],
+  "min_hours_between_posts": 20,
+  "max_hours_between_posts": 24,
+  "use_gemini_rewrite": true
+}

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>CalmeAppart - Guides acoustique appartement</title>
+    <link>https://ychintos.github.io/calme-appart/</link>
+    <atom:link href="https://ychintos.github.io/calme-appart/pinterest-rss.xml" rel="self" type="application/rss+xml"/>
+    <description>Solutions concretes et sans travaux contre le bruit en appartement.</description>
+    <language>fr-FR</language>
+    <lastBuildDate>Sun, 29 Nov 2026 19:24:04 +0000</lastBuildDate>
+    <item>
+      <title>Insonoriser une porte d&#x27;entrée d&#x27;appartement sans travaux : guide d&#x27;ingénieur acoustique</title>
+      <link>https://ychintos.github.io/calme-appart/articles/insonoriser-porte-entree-appartement-sans-travaux.html</link>
+      <guid isPermaLink="true">https://ychintos.github.io/calme-appart/articles/insonoriser-porte-entree-appartement-sans-travaux.html</guid>
+      <pubDate>Sun, 29 Nov 2026 00:00:00 +0000</pubDate>
+      <description>L&#x27;atténuation des bruits de palier repose sur l&#x27;étanchéité à l&#x27;air et l&#x27;apport de masse amovible. En combinant des joints périphériques en élastomère, un bas de porte étanche et une membrane de masse lourde réversible, il est possible d&#x27;optimiser l&#x27;isolation acoustique du vantail sans dégrader le matériel ni engager de travaux lourds.</description>
+      <enclosure url="https://ychintos.github.io/calme-appart/assets/pins/insonoriser-porte-entree-appartement-sans-travaux.jpg" length="323256" type="image/jpeg"/>
+      <media:content url="https://ychintos.github.io/calme-appart/assets/pins/insonoriser-porte-entree-appartement-sans-travaux.jpg" medium="image" type="image/jpeg" width="1000" height="1500"/>
+    </item>    <item>
+      <title>Différence isolation phonique et absorption acoustique : stopper le gaspillage</title>
+      <link>https://ychintos.github.io/calme-appart/articles/isolation-vs-absorption-acoustique-difference-appartement.html</link>
+      <guid isPermaLink="true">https://ychintos.github.io/calme-appart/articles/isolation-vs-absorption-acoustique-difference-appartement.html</guid>
+      <pubDate>Sun, 29 Nov 2026 00:00:00 +0000</pubDate>
+      <description>Confondre isolation phonique et absorption acoustique conduit à dépenser des sommes importantes dans des produits inefficaces contre les nuisances de voisinage. L&#x27;isolation empêche la transmission de l&#x27;onde sonore d&#x27;un espace à un autre via des mécanismes de masse et de désolidarisation. L&#x27;absorption réduit la réverbération interne au sein d&#x27;un même volume grâce à des matériaux poreux. Ce guide technique détruit les idées reçues, pose les équilibres physiques réels et détaille les actions adaptées aux locataires et propriétaires.</description>
+      <enclosure url="https://ychintos.github.io/calme-appart/assets/pins/isolation-vs-absorption-acoustique-difference-appartement.jpg" length="205608" type="image/jpeg"/>
+      <media:content url="https://ychintos.github.io/calme-appart/assets/pins/isolation-vs-absorption-acoustique-difference-appartement.jpg" medium="image" type="image/jpeg" width="1000" height="1500"/>
+    </item>    <item>
+      <title>Supprimer l&#x27;écho dans son bureau de télétravail à petit prix</title>
+      <link>https://ychintos.github.io/calme-appart/articles/supprimer-echo-bureau-teletravail-petit-budget.html</link>
+      <guid isPermaLink="true">https://ychintos.github.io/calme-appart/articles/supprimer-echo-bureau-teletravail-petit-budget.html</guid>
+      <pubDate>Sun, 29 Nov 2026 00:00:00 +0000</pubDate>
+      <description>Pour supprimer l&#x27;écho dans un bureau de télétravail avec un budget restreint, la solution repose sur le traitement ciblé de l&#x27;absorption acoustique au niveau des points de première réflexion. En combinant du textile dense et quelques panneaux poreux bien positionnés, il est possible de retrouver une voix nette en visioconférence pour moins de 100 euros.</description>
+      <enclosure url="https://ychintos.github.io/calme-appart/assets/pins/supprimer-echo-bureau-teletravail-petit-budget.jpg" length="106021" type="image/jpeg"/>
+      <media:content url="https://ychintos.github.io/calme-appart/assets/pins/supprimer-echo-bureau-teletravail-petit-budget.jpg" medium="image" type="image/jpeg" width="1000" height="1500"/>
+    </item>    <item>
+      <title>Diagnostic acoustique gratuit : quelle solution contre le bruit en appartement ?</title>
+      <link>https://ychintos.github.io/calme-appart/#diagnostic</link>
+      <guid isPermaLink="true">https://ychintos.github.io/calme-appart/#diagnostic</guid>
+      <pubDate>Sun, 29 Nov 2026 19:24:04 +0000</pubDate>
+      <description>Selectionnez votre bruit (voisin, porte, rue, echo teletravail) et votre budget pour obtenir des gestes concrets sans travaux.</description>
+      <enclosure url="https://ychintos.github.io/calme-appart/assets/pins/diagnostic-bruit-appartement.jpg" length="121586" type="image/jpeg"/>
+      <media:content url="https://ychintos.github.io/calme-appart/assets/pins/diagnostic-bruit-appartement.jpg" medium="image" type="image/jpeg" width="1000" height="1500"/>
+    </item>
+  </channel>
+</rss>

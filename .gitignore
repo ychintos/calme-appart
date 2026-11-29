@@ -7,3 +7,5 @@ logs/
 .DS_Store
 Thumbs.db
 rapport_sante.txt
+config/reddit_history.json
+config/reddit_browser_profile/
