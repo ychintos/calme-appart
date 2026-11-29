@@ -1,0 +1,302 @@
+[
+  {
+    "id": 1,
+    "slug": "isolation-vs-absorption-acoustique-difference-appartement",
+    "title_idea": "Isolation phonique vs absorption acoustique : la difference qui evite de gaspiller son budget en appartement",
+    "category": "solutions-locataires",
+    "category_label": "Solutions locataires",
+    "target_keyword": "difference isolation phonique et absorption acoustique",
+    "product_types": ["panneaux", "joints"],
+    "status": "pending"
+  },
+  {
+    "id": 2,
+    "slug": "insonoriser-porte-entree-appartement-sans-travaux",
+    "title_idea": "Insonoriser une porte d'entree d'appartement sans travaux lourds : methode etape par etape",
+    "category": "isolation-portes-fenetres",
+    "category_label": "Portes et fenetres",
+    "target_keyword": "insonoriser porte entree appartement locataire",
+    "product_types": ["joints", "rideaux"],
+    "status": "pending"
+  },
+  {
+    "id": 3,
+    "slug": "supprimer-echo-bureau-teletravail-petit-budget",
+    "title_idea": "Supprimer l'echo dans un bureau de teletravail avec un petit budget : placement et materiaux efficaces",
+    "category": "acoustique-teletravail",
+    "category_label": "Teletravail et echo",
+    "target_keyword": "supprimer echo bureau teletravail",
+    "product_types": ["panneaux", "tapis"],
+    "status": "pending"
+  },
+  {
+    "id": 4,
+    "slug": "rideau-acoustique-efficacite-reelle-decibels",
+    "title_idea": "Rideau acoustique : quelle efficacite reelle en decibels et comment eviter les promesses marketing",
+    "category": "isolation-portes-fenetres",
+    "category_label": "Portes et fenetres",
+    "target_keyword": "rideau acoustique efficacite reelle",
+    "product_types": ["rideaux", "sonometres"],
+    "status": "pending"
+  },
+  {
+    "id": 5,
+    "slug": "reduire-bruits-pas-voisin-dessus-solutions-realistes",
+    "title_idea": "Bruits de pas du voisin du dessus : ce qui fonctionne vraiment et ce qui ne sert a rien",
+    "category": "murs-plafonds-sols",
+    "category_label": "Murs, plafonds et sols",
+    "target_keyword": "reduire bruit de pas voisin du dessus",
+    "product_types": ["casques", "sonometres"],
+    "status": "pending"
+  },
+  {
+    "id": 6,
+    "slug": "choisir-joint-epdm-fenetre-bruit-rue",
+    "title_idea": "Quel joint EPDM choisir pour couper le bruit de la rue sur une fenetre ancienne",
+    "category": "isolation-portes-fenetres",
+    "category_label": "Portes et fenetres",
+    "target_keyword": "joint acoustique fenetre bruit rue",
+    "product_types": ["joints"],
+    "status": "pending"
+  },
+  {
+    "id": 7,
+    "slug": "traiter-caisson-volet-roulant-bruit-exterieur",
+    "title_idea": "Isoler un caisson de volet roulant contre le bruit exterieur : guide securise et materiaux adaptes",
+    "category": "isolation-portes-fenetres",
+    "category_label": "Portes et fenetres",
+    "target_keyword": "isoler caisson volet roulant bruit",
+    "product_types": ["joints", "sonometres"],
+    "status": "pending"
+  },
+  {
+    "id": 8,
+    "slug": "mesurer-bruit-appartement-decibels-methode-fiable",
+    "title_idea": "Comment mesurer le bruit dans son appartement en decibels de maniere fiable",
+    "category": "equipements-mesure",
+    "category_label": "Equipements et mesure",
+    "target_keyword": "mesurer bruit appartement decibels",
+    "product_types": ["sonometres"],
+    "status": "pending"
+  },
+  {
+    "id": 9,
+    "slug": "mousse-acoustique-alveolee-pourquoi-elle-nisole-pas",
+    "title_idea": "Mousse acoustique alveolee : pourquoi elle n'isole pas des voisins et ou l'utiliser utilement",
+    "category": "murs-plafonds-sols",
+    "category_label": "Murs, plafonds et sols",
+    "target_keyword": "mousse acoustique isolation voisins",
+    "product_types": ["panneaux"],
+    "status": "pending"
+  },
+  {
+    "id": 10,
+    "slug": "ameliorer-qualite-voix-visioconference-sans-changer-micro",
+    "title_idea": "Ameliorer nettement sa voix en visioconference en traitant la piece avant de changer de micro",
+    "category": "acoustique-teletravail",
+    "category_label": "Teletravail et echo",
+    "target_keyword": "ameliorer acoustique visioconference maison",
+    "product_types": ["panneaux", "tapis"],
+    "status": "pending"
+  },
+  {
+    "id": 11,
+    "slug": "reduire-vibrations-lave-linge-appartement",
+    "title_idea": "Reduire le bruit et les vibrations d'un lave-linge en appartement : reglage, patins et support",
+    "category": "murs-plafonds-sols",
+    "category_label": "Murs, plafonds et sols",
+    "target_keyword": "reduire bruit vibration lave linge appartement",
+    "product_types": ["tapis"],
+    "status": "pending"
+  },
+  {
+    "id": 12,
+    "slug": "insonoriser-chambre-locataire-budget-200-euros",
+    "title_idea": "Insonoriser une chambre en location avec 200 euros : plan d'action priorise",
+    "category": "solutions-locataires",
+    "category_label": "Solutions locataires",
+    "target_keyword": "insonoriser chambre locataire petit budget",
+    "product_types": ["joints", "rideaux", "tapis"],
+    "status": "pending"
+  },
+  {
+    "id": 13,
+    "slug": "mur-mitoyen-voix-voisins-solutions-sans-percer",
+    "title_idea": "Mur mitoyen fin et voix des voisins : quelles solutions reelles sans percer ni perdre de caution",
+    "category": "solutions-locataires",
+    "category_label": "Solutions locataires",
+    "target_keyword": "isoler mur mitoyen sans percer locataire",
+    "product_types": ["panneaux", "rideaux"],
+    "status": "pending"
+  },
+  {
+    "id": 14,
+    "slug": "bouchons-oreilles-sommeil-vs-casque-anc-comparatif",
+    "title_idea": "Bouchons d'oreilles a filtre vs casque a reduction de bruit : que choisir selon le type de nuisance",
+    "category": "equipements-mesure",
+    "category_label": "Equipements et mesure",
+    "target_keyword": "bouchons oreilles ou casque reduction de bruit",
+    "product_types": ["casques"],
+    "status": "pending"
+  },
+  {
+    "id": 15,
+    "slug": "entree-air-vmc-fenetre-acoustique-guide",
+    "title_idea": "Entree d'air de fenetre bruyante : remplacer par une grille acoustique sans bloquer la ventilation",
+    "category": "isolation-portes-fenetres",
+    "category_label": "Portes et fenetres",
+    "target_keyword": "entree air acoustique fenetre bruit",
+    "product_types": ["joints"],
+    "status": "pending"
+  },
+  {
+    "id": 16,
+    "slug": "bibliotheque-mur-mitoyen-mythe-ou-solution-acoustique",
+    "title_idea": "Placer une bibliotheque contre un mur mitoyen : mythe internet ou vrai gain acoustique",
+    "category": "murs-plafonds-sols",
+    "category_label": "Murs, plafonds et sols",
+    "target_keyword": "bibliotheque isolation phonique mur mitoyen",
+    "product_types": ["panneaux", "tapis"],
+    "status": "pending"
+  },
+  {
+    "id": 17,
+    "slug": "tapis-sous-couche-acoustique-parquet-ancien",
+    "title_idea": "Parquet ancien qui grince et transmet les chocs : comment choisir tapis et sous-couche acoustique",
+    "category": "murs-plafonds-sols",
+    "category_label": "Murs, plafonds et sols",
+    "target_keyword": "sous couche tapis acoustique parquet",
+    "product_types": ["tapis"],
+    "status": "pending"
+  },
+  {
+    "id": 18,
+    "slug": "panneaux-tasseaux-bois-feutre-avis-technique",
+    "title_idea": "Panneaux acoustiques a tasseaux bois sur feutre : vrai resultat acoustique ou simple decoration",
+    "category": "equipements-mesure",
+    "category_label": "Equipements et mesure",
+    "target_keyword": "panneau tasseaux bois acoustique efficacite",
+    "product_types": ["panneaux"],
+    "status": "pending"
+  },
+  {
+    "id": 19,
+    "slug": "masquage-sonore-bruit-rose-bruit-brun-appartement",
+    "title_idea": "Masquage sonore (bruit blanc, rose, brun) : comment couvrir les bruits soudains sans fatiguer l'oreille",
+    "category": "solutions-locataires",
+    "category_label": "Solutions locataires",
+    "target_keyword": "bruit brun ou bruit rose pour dormir",
+    "product_types": ["casques", "sonometres"],
+    "status": "pending"
+  },
+  {
+    "id": 20,
+    "slug": "isoler-porte-interieure-creuse-teletravail",
+    "title_idea": "Ameliorer l'isolation d'une porte interieure creuse pour un bureau de teletravail au calme",
+    "category": "acoustique-teletravail",
+    "category_label": "Teletravail et echo",
+    "target_keyword": "insonoriser porte interieure bureau teletravail",
+    "product_types": ["joints", "rideaux"],
+    "status": "pending"
+  },
+  {
+    "id": 21,
+    "slug": "salon-carrelage-trop-bruyant-reduire-reverberation",
+    "title_idea": "Salon avec carrelage et grandes vitres : reduire la reverberation sans encombrer la piece",
+    "category": "murs-plafonds-sols",
+    "category_label": "Murs, plafonds et sols",
+    "target_keyword": "reduire reverberation salon carrelage",
+    "product_types": ["tapis", "rideaux", "panneaux"],
+    "status": "pending"
+  },
+  {
+    "id": 22,
+    "slug": "comprendre-indices-rw-dn-t-a-fenetres-acoustiques",
+    "title_idea": "Comprendre les indices Rw, Ctr et vitrage asymetrique avant d'evaluer une fenetre acoustique",
+    "category": "isolation-portes-fenetres",
+    "category_label": "Portes et fenetres",
+    "target_keyword": "comprendre indice rw vitrage acoustique",
+    "product_types": ["sonometres"],
+    "status": "pending"
+  },
+  {
+    "id": 23,
+    "slug": "bruit-canalisations-tuyaux-appartement-solutions",
+    "title_idea": "Bruit de canalisations et de chasse d'eau dans un immeuble : identifier la cause et limiter la gene",
+    "category": "murs-plafonds-sols",
+    "category_label": "Murs, plafonds et sols",
+    "target_keyword": "reduire bruit tuyaux canalisation appartement",
+    "product_types": ["joints", "sonometres"],
+    "status": "pending"
+  },
+  {
+    "id": 24,
+    "slug": "fixer-panneaux-acoustiques-sans-abimer-peinture",
+    "title_idea": "Comment fixer des panneaux acoustiques au mur sans abimer la peinture en location",
+    "category": "solutions-locataires",
+    "category_label": "Solutions locataires",
+    "target_keyword": "fixer panneau acoustique sans percer locataire",
+    "product_types": ["panneaux"],
+    "status": "pending"
+  },
+  {
+    "id": 25,
+    "slug": "amenager-coin-bureau-studio-sans-deranger-conjoint",
+    "title_idea": "Teletravailler a deux dans un petit appartement : amenagement acoustique et organisation du poste",
+    "category": "acoustique-teletravail",
+    "category_label": "Teletravail et echo",
+    "target_keyword": "teletravail a deux petit appartement bruit",
+    "product_types": ["casques", "panneaux"],
+    "status": "pending"
+  },
+  {
+    "id": 26,
+    "slug": "reduire-bruit-clavier-chaise-bureau-voisins",
+    "title_idea": "Clavier mecanique, roulettes de chaise et bureau : limiter les bruits d'impact pour les voisins",
+    "category": "acoustique-teletravail",
+    "category_label": "Teletravail et echo",
+    "target_keyword": "reduire bruit chaise bureau voisin dessous",
+    "product_types": ["tapis"],
+    "status": "pending"
+  },
+  {
+    "id": 27,
+    "slug": "bruit-refrigerateur-vmc-cuisine-ouverte-diagnostic",
+    "title_idea": "Bruit sourd de refrigerateur ou de VMC en cuisine ouverte : diagnostic rapide et correctifs simples",
+    "category": "equipements-mesure",
+    "category_label": "Equipements et mesure",
+    "target_keyword": "reduire bruit refrigerateur cuisine ouverte",
+    "product_types": ["tapis", "sonometres"],
+    "status": "pending"
+  },
+  {
+    "id": 28,
+    "slug": "checklist-visite-appartement-verifier-isolation-phonique",
+    "title_idea": "Visite d'appartement : 12 points concrets pour evaluer l'isolation phonique avant de signer le bail",
+    "category": "solutions-locataires",
+    "category_label": "Solutions locataires",
+    "target_keyword": "verifier isolation phonique visite appartement",
+    "product_types": ["sonometres"],
+    "status": "pending"
+  },
+  {
+    "id": 29,
+    "slug": "peinture-anti-bruit-papier-peint-acoustique-verite",
+    "title_idea": "Peinture anti-bruit et papier peint acoustique : analyse physique de leur efficacite reelle",
+    "category": "equipements-mesure",
+    "category_label": "Equipements et mesure",
+    "target_keyword": "peinture anti bruit avis efficacite",
+    "product_types": ["panneaux", "rideaux"],
+    "status": "pending"
+  },
+  {
+    "id": 30,
+    "slug": "bruits-frequences-graves-musique-pourquoi-difficiles-bloquer",
+    "title_idea": "Pourquoi les basses de la musique traversent les murs et quelles reponses pragmatiques adopter",
+    "category": "murs-plafonds-sols",
+    "category_label": "Murs, plafonds et sols",
+    "target_keyword": "bloquer basses musique voisin appartement",
+    "product_types": ["casques", "sonometres"],
+    "status": "pending"
+  }
+]

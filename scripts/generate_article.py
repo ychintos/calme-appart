@@ -1,0 +1,318 @@
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+import requests
+from dotenv import load_dotenv
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / ".env")
+
+TOPICS_FILE = BASE_DIR / "config" / "topics_queue.json"
+POSTS_DIR = BASE_DIR / "content" / "posts"
+
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
+AI_MODEL = os.getenv("AI_MODEL", "gemini-2.5-flash").strip()
+AUTO_PUBLISH = os.getenv("AUTO_PUBLISH", "true").strip().lower() == "true"
+VALID_PRODUCT_TYPES = {"rideaux", "joints", "panneaux", "tapis", "casques", "sonometres"}
+
+
+def call_gemini_json(prompt: str, max_retries: int = 4) -> dict:
+    if not GEMINI_API_KEY:
+        raise RuntimeError(
+            "GEMINI_API_KEY est absente dans .env. Ajoutez votre cle Google AI Studio avant de generer."
+        )
+
+    models_to_try = []
+    for m in (AI_MODEL, "gemini-2.5-flash", "gemini-2.5-flash-lite"):
+        if m and m not in models_to_try:
+            models_to_try.append(m)
+
+    headers = {
+        "Content-Type": "application/json",
+        "x-goog-api-key": GEMINI_API_KEY,
+    }
+    payload = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {
+            "temperature": 0.6,
+            "responseMimeType": "application/json",
+        },
+    }
+
+    delays = [5, 15, 30, 60]
+    last_error = None
+
+    for model_name in models_to_try:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
+        for attempt in range(max_retries):
+            try:
+                resp = requests.post(url, headers=headers, json=payload, timeout=90)
+                if resp.status_code == 404:
+                    print(f"[API] Modele {model_name} indisponible (404), essai du modele suivant...", file=sys.stderr)
+                    last_error = f"Modele {model_name} introuvable (404)"
+                    break
+                if resp.status_code in (400, 401, 403):
+                    raise RuntimeError(
+                        f"Erreur API Gemini ({resp.status_code}) : verifiez votre cle API. Detail : {resp.text[:300]}"
+                    )
+                if resp.status_code in (429, 500, 502, 503, 504):
+                    wait_s = delays[min(attempt, len(delays) - 1)]
+                    print(
+                        f"[API] Code {resp.status_code} (quota ou serveur occupe). Nouvelle tentative dans {wait_s}s...",
+                        file=sys.stderr,
+                    )
+                    time.sleep(wait_s)
+                    continue
+
+                resp.raise_for_status()
+                data = resp.json()
+                candidates = data.get("candidates", [])
+                if not candidates:
+                    raise RuntimeError(f"Reponse Gemini sans candidat exploitable : {str(data)[:300]}")
+
+                parts = candidates[0].get("content", {}).get("parts", [])
+                raw_text = "".join(p.get("text", "") for p in parts).strip()
+                raw_text = re.sub(r"^```(?:json)?\s*", "", raw_text)
+                raw_text = re.sub(r"\s*```$", "", raw_text)
+                return json.loads(raw_text, strict=False)
+
+            except (requests.RequestException, json.JSONDecodeError) as exc:
+                last_error = exc
+                if attempt < max_retries - 1:
+                    wait_s = delays[min(attempt, len(delays) - 1)]
+                    print(f"[API] Erreur temporaire ({exc}). Reessai dans {wait_s}s...", file=sys.stderr)
+                    time.sleep(wait_s)
+                else:
+                    break
+
+    raise RuntimeError(f"Echec de l'appel Gemini : {last_error}")
+
+
+def validate_article_payload(data: dict) -> list[str]:
+    errors = []
+    for field in ("title", "meta_description", "summary", "content_markdown", "faq"):
+        if field not in data or not data[field]:
+            errors.append(f"Champ manquant ou vide : {field}")
+
+    content = str(data.get("content_markdown", ""))
+    word_count = len(re.findall(r"\b\w+\b", content))
+    if word_count < 700:
+        errors.append(f"Contenu trop court ({word_count} mots, minimum 700)")
+    if "## " not in content:
+        errors.append("Aucun sous-titre H2 (##) detecte dans le Markdown")
+
+    faq = data.get("faq", [])
+    if not isinstance(faq, list) or len(faq) < 3:
+        errors.append("FAQ insuffisante (minimum 3 questions/reponses)")
+    else:
+        for item in faq:
+            if not isinstance(item, dict) or not item.get("question") or not item.get("answer"):
+                errors.append("Element FAQ mal forme")
+                break
+    return errors
+
+
+def build_generation_prompt(topic: dict, extra_note: str = "") -> str:
+    return f"""Tu es un technicien en acoustique du batiment redigeant un guide pratique pour des particuliers en appartement en France (locataires et proprietaires).
+
+Sujet de l'article : {topic['title_idea']}
+Mot-cle principal : {topic['target_keyword']}
+Categorie : {topic['category_label']}
+
+Regles editoriales strictes :
+1. Ecris en francais clair, concret, sans remplissage ni cliches IA ("Dans un monde ou...", "En conclusion, il est important de noter...").
+2. Sois physiquement honnete : distingue toujours l'isolation phonique (bloquer un bruit venant d'une autre piece ou de la rue) de l'absorption acoustique (reduire l'echo dans la piece). Ne promets jamais de miracle en decibels.
+3. N'invente AUCUNE etude scientifique, aucune marque fictive, aucun lien URL et aucune statistique inventee. Donne des fourchettes de prix realistes en euros en precisant qu'elles sont indicatives.
+4. Le corps de l'article (`content_markdown`) doit faire entre 950 et 1350 mots, structure avec :
+   - Une reponse directe au probleme des le premier paragraphe (sans titre H1, car le titre est affiche par le gabarit).
+   - 4 a 6 sections `##` claires (diagnostic, principe physique simple, methode pas a pas, erreurs frequentes a eviter, budget indicatif).
+   - Un tableau comparatif en Markdown pertinent (au moins 3 lignes et 3 colonnes).
+   - Des listes a puces concretes et actionnables.
+5. Ajoute une FAQ de 4 questions reelles que se posent les lecteurs avec des reponses concises (2 a 4 phrases chacune).
+{extra_note}
+
+Retourne STRICTEMENT un objet JSON valide avec ces cles exactes :
+{{
+  "title": "Titre accrocheur et precis en francais (50 a 68 caracteres)",
+  "meta_description": "Meta description SEO informative (135 a 160 caracteres)",
+  "summary": "Resume concret de l'essentiel en 2 a 3 phrases.",
+  "content_markdown": "Corps complet en Markdown (sans H1 au debut).",
+  "faq": [
+    {{"question": "...", "answer": "..."}}
+  ],
+  "recommended_product_types": ["liste de 1 a 3 cles parmi : rideaux, joints, panneaux, tapis, casques, sonometres"]
+}}"""
+
+
+def load_topics() -> list[dict]:
+    with open(TOPICS_FILE, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def save_topics(topics: list[dict]) -> None:
+    with open(TOPICS_FILE, "w", encoding="utf-8") as f:
+        json.dump(topics, f, ensure_ascii=False, indent=2)
+
+
+def generate_next_article() -> Path | None:
+    POSTS_DIR.mkdir(parents=True, exist_ok=True)
+    topics = load_topics()
+    next_topic = next((t for t in topics if t.get("status") == "pending"), None)
+
+    if not next_topic:
+        print("[INFO] Plus aucun sujet en attente dans config/topics_queue.json.")
+        return None
+
+    slug = next_topic["slug"]
+    out_file = POSTS_DIR / f"{slug}.json"
+    if out_file.exists():
+        next_topic["status"] = "done"
+        save_topics(topics)
+        print(f"[INFO] L'article {slug} existe deja, marque comme traite.")
+        return out_file
+
+    print(f"[GEN] Generation en cours : {next_topic['title_idea']}")
+    prompt = build_generation_prompt(next_topic)
+    data = call_gemini_json(prompt)
+    errors = validate_article_payload(data)
+
+    if errors:
+        print(f"[GEN] Contenu incomplet ({'; '.join(errors)}). Relance avec consigne renforcee...")
+        retry_note = f"\nCorrection obligatoire suite a une premiere version refusee : {'; '.join(errors)}. Developpe davantage les exemples pratiques et respecte toutes les cles JSON."
+        data = call_gemini_json(build_generation_prompt(next_topic, extra_note=retry_note))
+        errors = validate_article_payload(data)
+        if errors:
+            raise RuntimeError(f"Validation echouee apres relance pour {slug} : {'; '.join(errors)}")
+
+    now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    raw_types = data.get("recommended_product_types", next_topic.get("product_types", []))
+    clean_types = [t for t in raw_types if t in VALID_PRODUCT_TYPES]
+    if not clean_types:
+        clean_types = [t for t in next_topic.get("product_types", []) if t in VALID_PRODUCT_TYPES]
+
+    word_count = len(re.findall(r"\b\w+\b", data["content_markdown"]))
+    reading_minutes = max(3, round(word_count / 210))
+
+    article_record = {
+        "slug": slug,
+        "title": data["title"].strip(),
+        "meta_description": data["meta_description"].strip(),
+        "summary": data["summary"].strip(),
+        "category": next_topic["category"],
+        "category_label": next_topic["category_label"],
+        "target_keyword": next_topic["target_keyword"],
+        "product_types": clean_types,
+        "content_markdown": data["content_markdown"].strip(),
+        "faq": data["faq"][:5],
+        "word_count": word_count,
+        "reading_minutes": reading_minutes,
+        "published_at": now_iso,
+        "updated_at": now_iso,
+        "status": "published" if AUTO_PUBLISH else "draft",
+        "ai_assisted": True,
+    }
+
+    with open(out_file, "w", encoding="utf-8") as f:
+        json.dump(article_record, f, ensure_ascii=False, indent=2)
+
+    next_topic["status"] = "done"
+    next_topic["generated_at"] = now_iso
+    save_topics(topics)
+
+    print(f"[OK] Article cree : {out_file.name} ({word_count} mots, statut={article_record['status']})")
+    return out_file
+
+
+def refresh_oldest_article(min_age_days: int = 45) -> Path | None:
+    POSTS_DIR.mkdir(parents=True, exist_ok=True)
+    today = datetime.now(timezone.utc).date()
+    candidates = []
+
+    for path in POSTS_DIR.glob("*.json"):
+        with open(path, "r", encoding="utf-8") as f:
+            art = json.load(f)
+        if art.get("status") != "published":
+            continue
+        upd_str = art.get("updated_at") or art.get("published_at")
+        try:
+            upd_date = datetime.strptime(upd_str, "%Y-%m-%d").date()
+        except Exception:
+            continue
+        age = (today - upd_date).days
+        if age >= min_age_days:
+            candidates.append((age, path, art))
+
+    if not candidates:
+        print(f"[INFO] Aucun article publie de plus de {min_age_days} jours a actualiser.")
+        return None
+
+    candidates.sort(key=lambda x: x[0], reverse=True)
+    age, path, art = candidates[0]
+    print(f"[REFRESH] Actualisation de {art['slug']} (dernier edit il y a {age} jours)")
+
+    prompt = f"""Tu dois mettre a jour un guide pratique d'acoustique domestique en francais pour le rendre encore plus utile.
+Titre : {art['title']}
+Resume actuel : {art['summary']}
+Extrait du contenu actuel : {art['content_markdown'][:1200]}
+
+Ajoute UNIQUEMENT :
+1. Un court encadre pratique (120 a 180 mots, en Markdown avec sous-titre `## Checklist de verification rapide`) donnant 5 verifications concretes avant achat ou pose.
+2. Une nouvelle question/reponse pertinente pour enrichir la FAQ (qui ne repete pas les questions existantes).
+
+N'invente aucune marque, aucune URL ni statistique fictive.
+Retourne STRICTEMENT un JSON valide :
+{{
+  "addition_markdown": "## Checklist de verification rapide\\n\\n...",
+  "extra_faq": {{"question": "...", "answer": "..."}}
+}}"""
+
+    update_data = call_gemini_json(prompt)
+    addition = str(update_data.get("addition_markdown", "")).strip()
+    extra_faq = update_data.get("extra_faq")
+
+    if addition and "## Checklist de verification rapide" not in art["content_markdown"]:
+        art["content_markdown"] = art["content_markdown"].rstrip() + "\n\n" + addition
+    if isinstance(extra_faq, dict) and extra_faq.get("question") and extra_faq.get("answer"):
+        art.setdefault("faq", []).append(extra_faq)
+
+    art["updated_at"] = today.strftime("%Y-%m-%d")
+    art["word_count"] = len(re.findall(r"\b\w+\b", art["content_markdown"]))
+    art["reading_minutes"] = max(3, round(art["word_count"] / 210))
+
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(art, f, ensure_ascii=False, indent=2)
+
+    print(f"[OK] Article actualise : {path.name}")
+    return path
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Generateur d'articles via Gemini API")
+    parser.add_argument("--count", type=int, default=1, help="Nombre de nouveaux articles a generer")
+    parser.add_argument("--refresh", action="store_true", help="Actualiser l'article le plus ancien")
+    parser.add_argument("--pause", type=int, default=6, help="Pause en secondes entre deux appels API")
+    args = parser.parse_args()
+
+    if args.refresh:
+        min_age = int(os.getenv("REFRESH_MIN_AGE_DAYS", "45"))
+        refresh_oldest_article(min_age_days=min_age)
+        return
+
+    for i in range(args.count):
+        res = generate_next_article()
+        if res is None:
+            break
+        if i < args.count - 1:
+            time.sleep(args.pause)
+
+
+if __name__ == "__main__":
+    main()

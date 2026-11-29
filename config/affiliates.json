@@ -1,0 +1,81 @@
+{
+  "disclosure_text": "Certains liens sur cette page peuvent etre des liens affilies : si vous achetez un produit via ces liens, le site peut percevoir une petite commission sans aucun surcout pour vous. Les produits sont selectionnes sur criteres techniques.",
+  "categories": {
+    "rideaux": {
+      "title": "Rideaux acoustiques multicouches",
+      "criteria": "Viser un grammage superieur a 500 g/m2, une doublure lourde et un debordement de 15 cm autour de la fenetre.",
+      "items": [
+        {
+          "name": "Rideau acoustique thermique lourd (format standard 140x260 cm)",
+          "note": "Utile pour attenuer les aigus de la rue et la reverberation interieure.",
+          "url": ""
+        }
+      ]
+    },
+    "joints": {
+      "title": "Joints d'etancheite et bas de porte",
+      "criteria": "Verifier la largeur du jeu (2 a 7 mm) et privilegier l'EPDM ou le silicone plutot que la mousse bas de gamme.",
+      "items": [
+        {
+          "name": "Joint d'etancheite en caoutchouc EPDM profil P ou D",
+          "note": "Premier geste le plus rentable sur une porte paliere ou une fenetre ancienne.",
+          "url": ""
+        },
+        {
+          "name": "Boudin ou plinthe automatique de bas de porte acoustique",
+          "note": "Bloque les fuites d'air sous la porte d'entree sans raboter le battant.",
+          "url": ""
+        }
+      ]
+    },
+    "panneaux": {
+      "title": "Panneaux absorbants et traitement de la reverberation",
+      "criteria": "Privilegier une epaisseur minimale de 4 a 5 cm (laine minerale recouverte de tissu ou feutre PET dense) pour absorber les voix.",
+      "items": [
+        {
+          "name": "Lot de panneaux acoustiques decoratifs en feutre haute densite",
+          "note": "Reduit l'echo en visioconference et dans un salon minimaliste.",
+          "url": ""
+        }
+      ]
+    },
+    "tapis": {
+      "title": "Tapis epais et sous-couches anti-vibrations",
+      "criteria": "Associer un tapis a poils denses avec une sous-couche en caoutchouc ou feutre epais pour amortir les bruits d'impact.",
+      "items": [
+        {
+          "name": "Sous-couche acoustique antiglisse en feutre et caoutchouc",
+          "note": "Limite la transmission des bruits de pas et de chaises vers le voisin du dessous.",
+          "url": ""
+        },
+        {
+          "name": "Patins antivibrations pour lave-linge et mobilier",
+          "note": "Coupe la transmission solidienne des vibrations au sol.",
+          "url": ""
+        }
+      ]
+    },
+    "casques": {
+      "title": "Protection auditive et casques a reduction de bruit (ANC)",
+      "criteria": "Adapter au contexte : bouchons filtres pour dormir ou travailler, casque ANC circum-aural pour les bruits graves constants.",
+      "items": [
+        {
+          "name": "Bouchons d'oreilles reutilisables a filtre acoustique (attenuation 20 a 27 dB)",
+          "note": "Confortables pour le sommeil lateral ou la concentration sans sensation d'oreille bouchee.",
+          "url": ""
+        }
+      ]
+    },
+    "sonometres": {
+      "title": "Outils de mesure et diagnostic du bruit",
+      "criteria": "Un sonometre pondere dB(A) et dB(C) permet d'objectiver le niveau sonore avant d'investir dans du materiel.",
+      "items": [
+        {
+          "name": "Sonometre numerique compact (plage 30 a 130 dB, ponderation A)",
+          "note": "Plus fiable qu'un microphone de smartphone non calibre pour comparer avant et apres traitement.",
+          "url": ""
+        }
+      ]
+    }
+  }
+}
