@@ -263,6 +263,7 @@ def render_layout(title: str, description: str, body_html: str, canonical: str, 
   <link rel="alternate" type="application/rss+xml" title="{esc_site} RSS" href="{url_for('rss.xml')}">
   <link rel="stylesheet" href="{url_for('assets/style.css')}">
   {ld_block}
+  <script data-goatcounter="https://calmeappart.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
   <header class="site-header">
