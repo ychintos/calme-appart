@@ -3,208 +3,60 @@ from __future__ import annotations
 import html
 import json
 import os
+import re
 import shutil
+import sys
+import unicodedata
 from datetime import datetime, timezone
+from email.utils import format_datetime
 from pathlib import Path
 from urllib.parse import urlparse
 
 import markdown
 from dotenv import load_dotenv
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+
+from site_templates import (
+    CATEGORY_META,
+    category_description,
+    category_label,
+    render_about_page,
+    render_article_card,
+    render_credits_page,
+    render_diagnostic_section,
+    render_equipment_box,
+    render_layout,
+    render_legal_page,
+    render_physics_diagram,
+    render_privacy_page,
+)
+
+BASE_DIR = SCRIPTS_DIR.parent
 load_dotenv(BASE_DIR / ".env")
 
 POSTS_DIR = BASE_DIR / "content" / "posts"
+MEDIA_IMAGES_DIR = BASE_DIR / "content" / "media" / "images"
+MANIFEST_FILE = BASE_DIR / "content" / "media" / "manifest.json"
+ASSETS_SRC_DIR = BASE_DIR / "assets_src"
 DOCS_DIR = BASE_DIR / "docs"
 AFFILIATES_FILE = BASE_DIR / "config" / "affiliates.json"
 
 SITE_NAME = os.getenv("SITE_NAME", "CalmeAppart").strip()
 SITE_TAGLINE = os.getenv(
     "SITE_TAGLINE",
-    "Solutions concretes d'acoustique et de reduction du bruit en appartement",
+    "Acoustique domestique et silence en appartement, fondés sur la physique",
 ).strip()
-SITE_URL = os.getenv("SITE_URL", "https://exemple.github.io/calme-appart").strip().rstrip("/")
-OWNER_NAME = os.getenv("OWNER_NAME", f"Editeur {SITE_NAME}").strip()
-CONTACT_EMAIL = os.getenv("CONTACT_EMAIL", "contact@exemple.fr").strip()
+SITE_URL = os.getenv("SITE_URL", "https://ychintos.github.io/calme-appart").strip().rstrip("/")
+OWNER_NAME = os.getenv("OWNER_NAME", f"Éditeur {SITE_NAME}").strip()
+CONTACT_EMAIL = os.getenv("CONTACT_EMAIL", "").strip()
 AMAZON_TAG = os.getenv("AMAZON_TAG", "").strip()
+GOATCOUNTER_CODE = os.getenv("GOATCOUNTER_CODE", "").strip()
 
 PARSED_URL = urlparse(SITE_URL)
 BASE_PATH = PARSED_URL.path.rstrip("/")
-
-CSS_CONTENT = """
-:root {
-  --bg: #f7f8fa;
-  --surface: #ffffff;
-  --text: #1c2430;
-  --muted: #526072;
-  --accent: #1d5b79;
-  --accent-dark: #144259;
-  --border: #dde3ea;
-  --soft: #edf4f7;
-  --radius: 10px;
-}
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-  color: var(--text);
-  background: var(--bg);
-  line-height: 1.68;
-}
-a { color: var(--accent); text-decoration: none; }
-a:hover { text-decoration: underline; }
-.container { max-width: 960px; margin: 0 auto; padding: 0 20px; }
-header.site-header {
-  background: var(--accent-dark);
-  color: #fff;
-  padding: 18px 0;
-  border-bottom: 3px solid var(--accent);
-}
-.header-inner {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
-.brand { font-size: 1.35rem; font-weight: 700; color: #fff; }
-.brand:hover { text-decoration: none; opacity: 0.92; }
-nav.main-nav { display: flex; flex-wrap: wrap; gap: 16px; font-size: 0.95rem; }
-nav.main-nav a { color: #e2eff5; }
-nav.main-nav a:hover { color: #fff; }
-.hero {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 28px;
-  margin: 26px 0;
-}
-.hero h1 { margin: 0 0 10px; font-size: 1.9rem; line-height: 1.25; }
-.hero p { margin: 0; color: var(--muted); font-size: 1.05rem; }
-.cat-pills { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 28px; }
-.pill {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  padding: 7px 14px;
-  border-radius: 999px;
-  font-size: 0.9rem;
-  font-weight: 500;
-  color: var(--text);
-}
-.pill:hover { background: var(--soft); text-decoration: none; border-color: var(--accent); }
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 20px;
-  margin-bottom: 36px;
-}
-.card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-.card-cat {
-  font-size: 0.78rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--accent);
-  font-weight: 700;
-  margin-bottom: 8px;
-}
-.card h2 { margin: 0 0 10px; font-size: 1.15rem; line-height: 1.35; }
-.card h2 a { color: var(--text); }
-.card p { margin: 0 0 14px; color: var(--muted); font-size: 0.95rem; }
-.card-meta { font-size: 0.82rem; color: var(--muted); }
-article.post {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 32px;
-  margin: 26px 0;
-}
-.breadcrumb { font-size: 0.88rem; color: var(--muted); margin-bottom: 14px; }
-article.post h1 { margin: 0 0 12px; font-size: 2rem; line-height: 1.25; }
-.post-meta { font-size: 0.9rem; color: var(--muted); margin-bottom: 22px; }
-.summary-box {
-  background: var(--soft);
-  border-left: 4px solid var(--accent);
-  padding: 16px 20px;
-  border-radius: 6px;
-  margin-bottom: 24px;
-}
-.post-body h2 { margin-top: 30px; font-size: 1.4rem; color: var(--accent-dark); }
-.post-body h3 { margin-top: 22px; font-size: 1.15rem; }
-.post-body table {
-  width: 100%;
-  border-collapse: collapse;
-  margin: 20px 0;
-  font-size: 0.94rem;
-  display: block;
-  overflow-x: auto;
-}
-.post-body th, .post-body td {
-  border: 1px solid var(--border);
-  padding: 10px 12px;
-  text-align: left;
-}
-.post-body th { background: var(--soft); }
-.equipment-box {
-  background: #fafcfd;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 20px;
-  margin: 28px 0;
-}
-.equipment-box h2 { margin-top: 0; font-size: 1.25rem; }
-.equip-group { margin-bottom: 16px; }
-.equip-group h3 { margin: 0 0 6px; font-size: 1.02rem; }
-.btn-link {
-  display: inline-block;
-  margin-top: 6px;
-  padding: 7px 14px;
-  background: var(--accent);
-  color: #fff !important;
-  border-radius: 6px;
-  font-size: 0.88rem;
-  font-weight: 600;
-}
-.btn-link:hover { background: var(--accent-dark); text-decoration: none; }
-.disclosure { font-size: 0.82rem; color: var(--muted); margin-top: 12px; }
-.faq-section { margin-top: 30px; }
-.faq-section details {
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 12px 16px;
-  margin-bottom: 10px;
-  background: #fbfcfd;
-}
-.faq-section summary { font-weight: 600; cursor: pointer; }
-.faq-section p { margin: 10px 0 0; color: var(--muted); }
-.editorial-note {
-  margin-top: 28px;
-  padding-top: 14px;
-  border-top: 1px solid var(--border);
-  font-size: 0.84rem;
-  color: var(--muted);
-}
-footer.site-footer {
-  margin-top: 40px;
-  padding: 24px 0;
-  border-top: 1px solid var(--border);
-  background: var(--surface);
-  font-size: 0.88rem;
-  color: var(--muted);
-}
-.footer-links { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 8px; }
-@media (max-width: 640px) {
-  article.post { padding: 20px; }
-  article.post h1 { font-size: 1.55rem; }
-}
-""".strip()
 
 
 def url_for(rel_path: str) -> str:
@@ -221,11 +73,68 @@ def full_url(rel_path: str) -> str:
     return f"{SITE_URL}/{rel_clean}"
 
 
+def slugify_id(text: str) -> str:
+    norm = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode("ascii")
+    norm = re.sub(r"[^a-zA-Z0-9]+", "-", norm.lower()).strip("-")
+    return norm[:60].rstrip("-")
+
+
+def add_heading_ids(html_body: str) -> tuple[str, list[dict]]:
+    toc: list[dict] = []
+    used_ids: set[str] = set()
+
+    def repl(match: re.Match) -> str:
+        tag = match.group(1).lower()
+        inner = match.group(2)
+        plain = html.unescape(re.sub(r"<[^>]+>", "", inner)).strip()
+        slug = slugify_id(plain) or f"section-{len(toc) + 1}"
+        base = slug
+        idx = 2
+        while slug in used_ids:
+            slug = f"{base}-{idx}"
+            idx += 1
+        used_ids.add(slug)
+        toc.append({"level": int(tag[1]), "id": slug, "text": plain})
+        return f'<{tag} id="{slug}">{inner}</{tag}>'
+
+    updated = re.sub(r"<(h[23])(?:\s[^>]*)?>(.*?)</\1>", repl, html_body, flags=re.IGNORECASE | re.DOTALL)
+    return updated, toc
+
+
+def load_manifest() -> dict:
+    if MANIFEST_FILE.exists():
+        try:
+            return json.loads(MANIFEST_FILE.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    return {"items": {}}
+
+
+def get_image_variant(manifest_items: dict, key: str, variant: str = "main", fallback_key: str = "hero-home") -> dict:
+    entry = manifest_items.get(key) or manifest_items.get(fallback_key)
+    if not entry and manifest_items:
+        entry = next(iter(manifest_items.values()))
+    if not entry:
+        raise RuntimeError(
+            "Aucune image Pixabay trouvée dans content/media/manifest.json. Lancez d'abord scripts/fetch_images.py."
+        )
+    files = entry.get("files", {})
+    file_info = files.get(variant) or files.get("main") or next(iter(files.values()))
+    return {
+        "filename": file_info["filename"],
+        "width": file_info["width"],
+        "height": file_info["height"],
+        "alt": entry.get("alt", SITE_NAME),
+        "photographer": entry.get("photographer", "Contributeur Pixabay"),
+        "photographer_url": entry.get("photographer_url", "https://pixabay.com/"),
+        "pexels_url": entry.get("pexels_url", "https://pixabay.com/"),
+    }
+
+
 def load_affiliates() -> dict:
     if not AFFILIATES_FILE.exists():
-        return {"disclosure_text": "", "categories": {}}
-    with open(AFFILIATES_FILE, "r", encoding="utf-8") as f:
-        return json.load(f)
+        return {"categories": {}}
+    return json.loads(AFFILIATES_FILE.read_text(encoding="utf-8"))
 
 
 def load_published_posts() -> list[dict]:
@@ -233,162 +142,105 @@ def load_published_posts() -> list[dict]:
     if not POSTS_DIR.exists():
         return posts
     for path in POSTS_DIR.glob("*.json"):
-        with open(path, "r", encoding="utf-8") as f:
-            art = json.load(f)
+        try:
+            art = json.loads(path.read_text(encoding="utf-8"))
+        except Exception:
+            continue
         if art.get("status") == "published":
             posts.append(art)
     posts.sort(key=lambda x: (x.get("published_at", ""), x.get("slug", "")), reverse=True)
     return posts
 
 
-def render_layout(title: str, description: str, body_html: str, canonical: str, json_ld: str = "") -> str:
-    esc_title = html.escape(title)
-    esc_desc = html.escape(description)
-    esc_site = html.escape(SITE_NAME)
-    year = datetime.now(timezone.utc).year
-    ld_block = f'<script type="application/ld+json">{json_ld}</script>' if json_ld else ""
-
-    return f"""<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{esc_title} | {esc_site}</title>
-  <meta name="description" content="{esc_desc}">
-  <link rel="canonical" href="{html.escape(canonical)}">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="{esc_title}">
-  <meta property="og:description" content="{esc_desc}">
-  <meta property="og:url" content="{html.escape(canonical)}">
-  <link rel="alternate" type="application/rss+xml" title="{esc_site} RSS" href="{url_for('rss.xml')}">
-  <link rel="stylesheet" href="{url_for('assets/style.css')}">
-  {ld_block}
-  <script data-goatcounter="https://calmeappart.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-</head>
-<body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="{url_for('')}">{esc_site}</a>
-      <nav class="main-nav" aria-label="Navigation principale">
-        <a href="{url_for('')}">Accueil</a>
-        <a href="{url_for('categories/solutions-locataires.html')}">Locataires</a>
-        <a href="{url_for('categories/isolation-portes-fenetres.html')}">Portes &amp; Fenetres</a>
-        <a href="{url_for('categories/acoustique-teletravail.html')}">Teletravail</a>
-        <a href="{url_for('a-propos.html')}">A propos</a>
-      </nav>
-    </div>
-  </header>
-
-  <main class="container">
-    {body_html}
-  </main>
-
-  <footer class="site-footer">
-    <div class="container">
-      <div class="footer-links">
-        <a href="{url_for('a-propos.html')}">A propos &amp; Methodologie</a>
-        <a href="{url_for('mentions-legales.html')}">Mentions legales</a>
-        <a href="{url_for('confidentialite.html')}">Confidentialite (RGPD)</a>
-        <a href="{url_for('rss.xml')}">Flux RSS</a>
-      </div>
-      <div>&copy; {year} {esc_site}. Guides pratiques d'acoustique domestique.</div>
-    </div>
-  </footer>
-</body>
-</html>
-"""
-
-
-def render_equipment_box(product_types: list[str], affiliates: dict) -> str:
-    cats = affiliates.get("categories", {})
-    groups_html = []
-    has_any_link = False
-
-    for ptype in product_types:
-        cfg = cats.get(ptype)
-        if not cfg:
-            continue
-        items_html = []
-        for item in cfg.get("items", []):
-            name = html.escape(item.get("name", ""))
-            note = html.escape(item.get("note", ""))
-            url = str(item.get("url", "")).strip()
-            link_html = ""
-            if url:
-                has_any_link = True
-                if "amazon." in url and AMAZON_TAG and "tag=" not in url:
-                    sep = "&" if "?" in url else "?"
-                    url = f"{url}{sep}tag={AMAZON_TAG}"
-                link_html = f'<div><a class="btn-link" href="{html.escape(url)}" rel="nofollow sponsored noopener" target="_blank">Voir les caracteristiques</a></div>'
-            items_html.append(f"<li><strong>{name}</strong> &mdash; {note}{link_html}</li>")
-
-        groups_html.append(
-            f"""<div class="equip-group">
-              <h3>{html.escape(cfg.get('title', ptype))}</h3>
-              <p><em>Critere cle :</em> {html.escape(cfg.get('criteria', ''))}</p>
-              <ul>{''.join(items_html)}</ul>
-            </div>"""
-        )
-
-    if not groups_html:
-        return ""
-
-    disclosure = ""
-    if has_any_link and affiliates.get("disclosure_text"):
-        disclosure = f'<p class="disclosure">{html.escape(affiliates["disclosure_text"])}</p>'
-
-    return f"""<section class="equipment-box">
-      <h2>Equipements et criteres techniques a verifier</h2>
-      {''.join(groups_html)}
-      {disclosure}
-    </section>"""
-
-
-def render_post_card(post: dict) -> str:
-    return f"""<article class="card">
-      <div>
-        <div class="card-cat">{html.escape(post.get('category_label', ''))}</div>
-        <h2><a href="{url_for('articles/' + post['slug'] + '.html')}">{html.escape(post['title'])}</a></h2>
-        <p>{html.escape(post.get('summary', ''))}</p>
-      </div>
-      <div class="card-meta">Mis a jour le {html.escape(post.get('updated_at', post.get('published_at', '')))} &middot; {int(post.get('reading_minutes', 5))} min de lecture</div>
-    </article>"""
+def render_toc_items(toc: list[dict]) -> str:
+    items = []
+    for item in toc:
+        cls = ' class="toc-sub"' if item["level"] == 3 else ""
+        items.append(f'<li{cls}><a href="#{html.escape(item["id"])}">{html.escape(item["text"])}</a></li>')
+    return "".join(items)
 
 
 def build_all() -> None:
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
+
+    # Nettoyer uniquement les sous-dossiers generes (conserve google*.html et CNAME a la racine de docs/)
     for sub in ("articles", "categories", "assets"):
         target = DOCS_DIR / sub
         if target.exists():
             shutil.rmtree(target)
         target.mkdir(parents=True, exist_ok=True)
-
+    (DOCS_DIR / "assets" / "images").mkdir(parents=True, exist_ok=True)
     (DOCS_DIR / ".nojekyll").write_text("", encoding="utf-8")
-    (DOCS_DIR / "assets" / "style.css").write_text(CSS_CONTENT, encoding="utf-8")
 
+    # Copier CSS, JS et images WebP optimisees
+    for asset_name in ("style.css", "app.js"):
+        src = ASSETS_SRC_DIR / asset_name
+        if not src.exists():
+            raise RuntimeError(f"Fichier asset manquant : {src}")
+        shutil.copy2(src, DOCS_DIR / "assets" / asset_name)
+
+    if MEDIA_IMAGES_DIR.exists():
+        for webp in MEDIA_IMAGES_DIR.glob("*.webp"):
+            shutil.copy2(webp, DOCS_DIR / "assets" / "images" / webp.name)
+
+    manifest_items = load_manifest().get("items", {})
     posts = load_published_posts()
     affiliates = load_affiliates()
 
-    categories_map: dict[str, dict] = {}
-    for p in posts:
-        cslug = p["category"]
-        if cslug not in categories_map:
-            categories_map[cslug] = {"label": p["category_label"], "posts": []}
-        categories_map[cslug]["posts"].append(p)
+    hero_main = get_image_variant(manifest_items, "hero-home", "main")
+    hero_sm = get_image_variant(manifest_items, "hero-home", "-sm")
+    default_og_image = full_url(f"assets/images/{hero_main['filename']}")
 
-    sitemap_urls = [(full_url(""), datetime.now(timezone.utc).strftime("%Y-%m-%d"))]
+    today_iso = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    sitemap_urls: list[tuple[str, str]] = [(full_url(""), today_iso)]
+
+    categories_map: dict[str, dict] = {
+        cslug: {"label": meta["label"], "posts": []}
+        for cslug, meta in CATEGORY_META.items()
+    }
     for post in posts:
-        article_html_body = markdown.markdown(
+        cslug = post["category"]
+        if cslug not in categories_map:
+            categories_map[cslug] = {"label": category_label(cslug, post.get("category_label", "")), "posts": []}
+        categories_map[cslug]["posts"].append(post)
+
+    # 1. Pages Articles
+    for post in posts:
+        slug = post["slug"]
+        cat_slug = post["category"]
+        cat_lbl = category_label(cat_slug, post.get("category_label", ""))
+
+        raw_html = markdown.markdown(
             post["content_markdown"],
             extensions=["tables", "fenced_code", "sane_lists"],
         )
-        faq_items_html = []
+        body_with_ids, toc = add_heading_ids(raw_html)
+        toc_items_html = render_toc_items(toc)
+
+        toc_mobile_html = (
+            f'<details class="toc-mobile"><summary>Sommaire de l’article</summary>'
+            f'<ul class="toc-list">{toc_items_html}</ul></details>'
+            if toc
+            else ""
+        )
+        toc_sidebar_html = (
+            f'<aside class="toc-sidebar" aria-label="Sommaire">'
+            f'<p class="toc-title">Dans ce guide</p>'
+            f'<ul class="toc-list">{toc_items_html}</ul></aside>'
+            if toc
+            else ""
+        )
+
+        cover = get_image_variant(manifest_items, f"post-{slug}", "main", fallback_key=f"cat-{cat_slug}")
+        post_og_image = full_url(f"assets/images/{cover['filename']}")
+
+        faq_html_items = []
         faq_ld_entities = []
         for q in post.get("faq", []):
             q_txt = str(q.get("question", "")).strip()
             a_txt = str(q.get("answer", "")).strip()
             if q_txt and a_txt:
-                faq_items_html.append(
+                faq_html_items.append(
                     f"<details><summary>{html.escape(q_txt)}</summary><p>{html.escape(a_txt)}</p></details>"
                 )
                 faq_ld_entities.append(
@@ -399,27 +251,34 @@ def build_all() -> None:
                     }
                 )
 
-        faq_block = ""
-        if faq_items_html:
-            faq_block = f"""<section class="faq-section">
-              <h2>Questions frequentes</h2>
-              {''.join(faq_items_html)}
-            </section>"""
+        faq_block = (
+            f'<section class="faq-section" id="faq"><h2>Questions fréquentes</h2>{"".join(faq_html_items)}</section>'
+            if faq_html_items
+            else ""
+        )
+        equip_block = render_equipment_box(post.get("product_types", []), affiliates, AMAZON_TAG)
 
-        equip_block = render_equipment_box(post.get("product_types", []), affiliates)
-
-        related = [p for p in posts if p["slug"] != post["slug"] and p["category"] == post["category"]][:3]
+        related = [p for p in posts if p["slug"] != slug and p["category"] == cat_slug][:3]
         if not related:
-            related = [p for p in posts if p["slug"] != post["slug"]][:3]
+            related = [p for p in posts if p["slug"] != slug][:3]
         related_block = ""
         if related:
-            rel_links = "".join(
-                f'<li><a href="{url_for("articles/" + r["slug"] + ".html")}">{html.escape(r["title"])}</a></li>'
+            rel_cards = "".join(
+                render_article_card(
+                    r,
+                    get_image_variant(manifest_items, f"post-{r['slug']}", "-card", fallback_key=f"cat-{r['category']}"),
+                    url_for,
+                )
                 for r in related
             )
-            related_block = f"<section><h2>Articles complementaires</h2><ul>{rel_links}</ul></section>"
+            related_block = (
+                f'<section class="section section-alt"><div class="container">'
+                f'<div class="section-head"><span class="section-kicker">Poursuivre la lecture</span>'
+                f'<h2>Guides complémentaires</h2></div>'
+                f'<div class="articles-grid">{rel_cards}</div></div></section>'
+            )
 
-        post_canonical = full_url(f"articles/{post['slug']}.html")
+        post_canonical = full_url(f"articles/{slug}.html")
         schema_graph = {
             "@context": "https://schema.org",
             "@graph": [
@@ -427,9 +286,12 @@ def build_all() -> None:
                     "@type": "Article",
                     "headline": post["title"],
                     "description": post["meta_description"],
+                    "image": [post_og_image],
+                    "inLanguage": "fr-FR",
                     "datePublished": post.get("published_at"),
                     "dateModified": post.get("updated_at", post.get("published_at")),
                     "author": {"@type": "Organization", "name": SITE_NAME},
+                    "publisher": {"@type": "Organization", "name": SITE_NAME},
                     "mainEntityOfPage": post_canonical,
                 }
             ],
@@ -437,136 +299,311 @@ def build_all() -> None:
         if faq_ld_entities:
             schema_graph["@graph"].append({"@type": "FAQPage", "mainEntity": faq_ld_entities})
 
-        body = f"""<article class="post">
-          <div class="breadcrumb">
-            <a href="{url_for('')}">Accueil</a> &rsaquo;
-            <a href="{url_for('categories/' + post['category'] + '.html')}">{html.escape(post['category_label'])}</a>
-          </div>
-          <h1>{html.escape(post['title'])}</h1>
-          <div class="post-meta">
-            Publie le {html.escape(post.get('published_at', ''))} &middot;
-            Mis a jour le {html.escape(post.get('updated_at', ''))} &middot;
-            {int(post.get('reading_minutes', 5))} min de lecture
-          </div>
-          <div class="summary-box"><strong>En bref :</strong> {html.escape(post.get('summary', ''))}</div>
-          <div class="post-body">{article_html_body}</div>
-          {equip_block}
-          {faq_block}
-          {related_block}
-          <div class="editorial-note">
-            Transparence editoriale : ce guide est redige a titre informatif avec assistance IA et structure sur des principes physiques generaux d'acoustique. Verifiez toujours la reglementation de votre copropriete et votre bail avant toute modification permanente.
-          </div>
-        </article>"""
+        article_body = f"""<div class="container">
+          <header class="article-header">
+            <nav class="breadcrumb" aria-label="Fil d’Ariane">
+              <a href="{url_for('')}">Accueil</a><span>/</span>
+              <a href="{url_for('categories/' + cat_slug + '.html')}">{html.escape(cat_lbl)}</a>
+            </nav>
+            <h1>{html.escape(post['title'])}</h1>
+            <div class="article-meta">
+              <span>Publié le {html.escape(post.get('published_at', ''))}</span>
+              <span>Mis à jour le {html.escape(post.get('updated_at', post.get('published_at', '')))}</span>
+              <span>{int(post.get('reading_minutes', 5))} min de lecture</span>
+            </div>
+          </header>
 
-        full_page = render_layout(
+          <figure class="article-cover">
+            <img src="{url_for('assets/images/' + cover['filename'])}" alt="{html.escape(cover['alt'])}" width="{int(cover['width'])}" height="{int(cover['height'])}" fetchpriority="high" decoding="async">
+            <figcaption>Photo : <a href="{html.escape(cover['photographer_url'])}" rel="noopener" target="_blank">{html.escape(cover['photographer'])}</a> via <a href="{html.escape(cover['pexels_url'])}" rel="noopener" target="_blank">Pixabay</a> (licence libre).</figcaption>
+          </figure>
+
+          <div class="article-layout">
+            <article class="article-main">
+              {toc_mobile_html}
+              <div class="summary-callout">
+                <strong>L’essentiel à retenir</strong>
+                {html.escape(post.get('summary', ''))}
+              </div>
+              <div class="post-body">{body_with_ids}</div>
+              {equip_block}
+              {faq_block}
+              <div class="editorial-box">
+                <strong>Transparence éditoriale :</strong> ce guide est rédigé à titre informatif avec l’assistance d’outils d’intelligence artificielle et structuré autour des principes physiques de l’acoustique du bâtiment. Ne bouchez jamais une ventilation (entrée d’air ou VMC) et vérifiez toujours votre bail ou règlement de copropriété avant toute modification permanente.
+              </div>
+            </article>
+            {toc_sidebar_html}
+          </div>
+        </div>
+        {related_block}"""
+
+        page_html = render_layout(
             title=post["title"],
             description=post["meta_description"],
-            body_html=body,
+            body_html=article_body,
             canonical=post_canonical,
+            og_image=post_og_image,
+            site_name=SITE_NAME,
+            site_tagline=SITE_TAGLINE,
+            base_path=BASE_PATH,
+            url_for=url_for,
+            active_nav=cat_slug,
             json_ld=json.dumps(schema_graph, ensure_ascii=False),
+            og_type="article",
+            show_progress=True,
+            goatcounter_code=GOATCOUNTER_CODE,
         )
-        (DOCS_DIR / "articles" / f"{post['slug']}.html").write_text(full_page, encoding="utf-8")
-        sitemap_urls.append((post_canonical, post.get("updated_at", post.get("published_at", ""))))
+        (DOCS_DIR / "articles" / f"{slug}.html").write_text(page_html, encoding="utf-8")
+        sitemap_urls.append((post_canonical, post.get("updated_at", post.get("published_at", today_iso))))
 
-    default_cats = {
-        "solutions-locataires": "Solutions locataires",
-        "isolation-portes-fenetres": "Portes et fenetres",
-        "murs-plafonds-sols": "Murs, plafonds et sols",
-        "acoustique-teletravail": "Teletravail et echo",
-        "equipements-mesure": "Equipements et mesure",
-    }
-    for cslug, clabel in default_cats.items():
-        if cslug not in categories_map:
-            categories_map[cslug] = {"label": clabel, "posts": []}
-
+    # 2. Pages Categories
     for cslug, cdata in categories_map.items():
-        cards = "".join(render_post_card(p) for p in cdata["posts"])
-        if not cards:
-            cards = "<p>Les premiers guides de cette rubrique seront publies automatiquement tres prochainement.</p>"
-        cat_body = f"""<section class="hero">
-          <h1>{html.escape(cdata['label'])}</h1>
-          <p>Tous nos guides pratiques dans la categorie {html.escape(cdata['label'].lower())}.</p>
+        clabel = cdata["label"]
+        cdesc = category_description(cslug)
+        cat_banner_img = get_image_variant(manifest_items, f"cat-{cslug}", "main")
+        cat_og_image = full_url(f"assets/images/{cat_banner_img['filename']}")
+
+        cards_html = "".join(
+            render_article_card(
+                p,
+                get_image_variant(manifest_items, f"post-{p['slug']}", "-card", fallback_key=f"cat-{cslug}"),
+                url_for,
+            )
+            for p in cdata["posts"]
+        )
+        if not cards_html:
+            cards_html = (
+                f'<div class="empty-state"><h3>Premiers guides en cours de publication</h3>'
+                f'<p>Les guides de la rubrique « {html.escape(clabel)} » seront ajoutés très prochainement. '
+                f'En attendant, utilisez notre <a href="{url_for("")}#diagnostic">outil de diagnostic acoustique</a>.</p></div>'
+            )
+            grid_wrap = cards_html
+        else:
+            grid_wrap = f'<div class="articles-grid">{cards_html}</div>'
+
+        cat_body = f"""<section class="page-banner has-photo">
+          <img class="banner-bg" src="{url_for('assets/images/' + cat_banner_img['filename'])}" alt="{html.escape(cat_banner_img['alt'])}" width="{int(cat_banner_img['width'])}" height="{int(cat_banner_img['height'])}" decoding="async">
+          <div class="container">
+            <nav class="breadcrumb" aria-label="Fil d’Ariane">
+              <a href="{url_for('')}">Accueil</a><span>/</span><span>{html.escape(clabel)}</span>
+            </nav>
+            <h1>{html.escape(clabel)}</h1>
+            <p>{html.escape(cdesc)}</p>
+          </div>
         </section>
-        <section class="grid">{cards}</section>"""
-        cat_url = full_url(f"categories/{cslug}.html")
+        <section class="section">
+          <div class="container">{grid_wrap}</div>
+        </section>"""
+
+        cat_canonical = full_url(f"categories/{cslug}.html")
         (DOCS_DIR / "categories" / f"{cslug}.html").write_text(
-            render_layout(cdata["label"], f"Guides {cdata['label']} - {SITE_NAME}", cat_body, cat_url),
+            render_layout(
+                title=clabel,
+                description=f"{clabel} — {cdesc}",
+                body_html=cat_body,
+                canonical=cat_canonical,
+                og_image=cat_og_image,
+                site_name=SITE_NAME,
+                site_tagline=SITE_TAGLINE,
+                base_path=BASE_PATH,
+                url_for=url_for,
+                active_nav=cslug,
+                goatcounter_code=GOATCOUNTER_CODE,
+            ),
             encoding="utf-8",
         )
-        sitemap_urls.append((cat_url, datetime.now(timezone.utc).strftime("%Y-%m-%d")))
+        sitemap_urls.append((cat_canonical, today_iso))
 
-    pills_html = "".join(
-        f'<a class="pill" href="{url_for("categories/" + cslug + ".html")}">{html.escape(cdata["label"])} ({len(cdata["posts"])})</a>'
-        for cslug, cdata in categories_map.items()
+    # 3. Page d'accueil (Hero plein ecran + Outil interactif + Recherche/Filtres + Schema SVG + Rubriques)
+    filter_pills = [
+        f'<button type="button" class="filter-pill is-active" data-category="all" aria-pressed="true">Tous ({len(posts)})</button>'
+    ]
+    for cslug, cdata in categories_map.items():
+        filter_pills.append(
+            f'<button type="button" class="filter-pill" data-category="{html.escape(cslug)}" aria-pressed="false">'
+            f'{html.escape(cdata["label"])} ({len(cdata["posts"])})</button>'
+        )
+
+    home_cards_html = "".join(
+        render_article_card(
+            p,
+            get_image_variant(manifest_items, f"post-{p['slug']}", "-card", fallback_key=f"cat-{p['category']}"),
+            url_for,
+        )
+        for p in posts
     )
-    cards_html = "".join(render_post_card(p) for p in posts)
-    if not cards_html:
-        cards_html = "<p>Aucun article publie pour le moment. Configurez votre cle API dans .env puis lancez generer_article.bat.</p>"
 
-    index_body = f"""<section class="hero">
-      <h1>{html.escape(SITE_NAME)} &mdash; {html.escape(SITE_TAGLINE)}</h1>
-      <p>Des guides concrets, bases sur la physique du son, pour reduire les nuisances en appartement sans depenser dans des gadgets inefficaces.</p>
+    if posts:
+        catalog_block = f"""<div class="search-toolbar reveal">
+            <div class="search-box">
+              <label for="search-input" class="sr-only">Rechercher un guide acoustique</label>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>
+              </svg>
+              <input id="search-input" type="search" placeholder="Rechercher : porte, rideau, télétravail, voisin, joint EPDM…" autocomplete="off">
+              <button id="search-clear" type="button" aria-label="Effacer la recherche">&times;</button>
+            </div>
+            <div class="filter-bar" role="group" aria-label="Filtrer par rubrique">{"".join(filter_pills)}</div>
+          </div>
+          <p class="results-meta" id="results-counter" aria-live="polite"></p>
+          <div class="articles-grid">{home_cards_html}</div>
+          <div class="empty-state" id="empty-state" hidden>
+            <h3>Aucun guide ne correspond à cette recherche</h3>
+            <p>Essayez un mot-clé plus large ou réinitialisez les filtres.</p>
+            <button type="button" class="btn-outline" id="reset-filters">Afficher tous les guides</button>
+          </div>"""
+    else:
+        catalog_block = (
+            '<div class="empty-state"><h3>Les premiers guides arrivent très prochainement</h3>'
+            '<p>Explorez déjà les 5 thématiques ci-dessous ou lancez le diagnostic acoustique interactif pour obtenir un plan d’action immédiat.</p></div>'
+        )
+
+    theme_cards_html = []
+    for cslug, meta in CATEGORY_META.items():
+        cimg = get_image_variant(manifest_items, f"cat-{cslug}", "-card")
+        count = len(categories_map.get(cslug, {}).get("posts", []))
+        theme_cards_html.append(
+            f"""<article class="credit-card reveal">
+              <a href="{url_for('categories/' + cslug + '.html')}">
+                <img src="{url_for('assets/images/' + cimg['filename'])}" alt="{html.escape(cimg['alt'])}" width="{int(cimg['width'])}" height="{int(cimg['height'])}" loading="lazy" decoding="async">
+              </a>
+              <div class="credit-card-body">
+                <strong><a href="{url_for('categories/' + cslug + '.html')}">{html.escape(meta['label'])}</a></strong>
+                <p style="margin:6px 0 8px;color:var(--text-secondary);">{html.escape(meta['description'])}</p>
+                <span style="color:var(--text-tertiary);font-size:0.8rem;">{count} guide{"s" if count > 1 else ""} disponible{"s" if count > 1 else ""}</span>
+              </div>
+            </article>"""
+        )
+
+    hero_srcset = f"{url_for('assets/images/' + hero_sm['filename'])} 800w, {url_for('assets/images/' + hero_main['filename'])} 1600w"
+    home_body = f"""<section class="hero-full">
+      <div class="hero-media">
+        <img class="hero-bg-img" src="{url_for('assets/images/' + hero_main['filename'])}" srcset="{hero_srcset}" sizes="100vw" alt="{html.escape(hero_main['alt'])}" width="{int(hero_main['width'])}" height="{int(hero_main['height'])}" fetchpriority="high" decoding="async">
+        <div class="hero-overlay" aria-hidden="true"></div>
+      </div>
+      <div class="hero-content">
+        <div class="container">
+          <div class="hero-inner">
+            <span class="hero-eyebrow">Acoustique domestique &middot; Guides indépendants</span>
+            <h1>Retrouvez le silence en appartement, sans promesses creuses.</h1>
+            <p class="hero-lead">Des méthodes concrètes et mesurables, fondées sur la physique du son, pour réduire les bruits de voisinage, de rue et l’écho en télétravail — pensées d’abord pour les locataires.</p>
+            <div class="hero-actions">
+              <a class="btn-primary" href="#diagnostic">Diagnostiquer mon bruit &rarr;</a>
+              <a class="btn-secondary" href="#guides">Explorer les guides</a>
+            </div>
+            <div class="hero-metrics">
+              <div class="hero-metric"><strong>100 % physique</strong><span>Isolation vs absorption</span></div>
+              <div class="hero-metric"><strong>Sans travaux</strong><span>Solutions réversibles</span></div>
+              <div class="hero-metric"><strong>Zéro pub invasive</strong><span>Critères techniques clairs</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
-    <div class="cat-pills">{pills_html}</div>
-    <section class="grid">{cards_html}</section>"""
 
+    {render_diagnostic_section()}
+
+    <section class="section section-alt" id="guides">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-kicker">Bibliothèque pratique</span>
+          <h2>Guides et méthodes pas à pas</h2>
+          <p>Filtrez par rubrique ou recherchez directement votre problème acoustique en temps réel.</p>
+        </div>
+        {catalog_block}
+      </div>
+    </section>
+
+    {render_physics_diagram()}
+
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-kicker">Parcourir par domaine</span>
+          <h2>Les 5 piliers du calme en appartement</h2>
+          <p>Chaque rubrique regroupe les gestes à plus fort impact par euro investi.</p>
+        </div>
+        <div class="credits-grid">{"".join(theme_cards_html)}</div>
+      </div>
+    </section>"""
+
+    home_schema = {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": SITE_NAME,
+        "url": full_url(""),
+        "description": SITE_TAGLINE,
+        "inLanguage": "fr-FR",
+    }
     (DOCS_DIR / "index.html").write_text(
-        render_layout("Accueil", SITE_TAGLINE, index_body, full_url("")),
+        render_layout(
+            title="Acoustique et réduction du bruit en appartement",
+            description=SITE_TAGLINE,
+            body_html=home_body,
+            canonical=full_url(""),
+            og_image=default_og_image,
+            site_name=SITE_NAME,
+            site_tagline=SITE_TAGLINE,
+            base_path=BASE_PATH,
+            url_for=url_for,
+            active_nav="home",
+            json_ld=json.dumps(home_schema, ensure_ascii=False),
+            goatcounter_code=GOATCOUNTER_CODE,
+        ),
         encoding="utf-8",
     )
 
-    about_body = f"""<article class="post">
-      <h1>A propos de {html.escape(SITE_NAME)}</h1>
-      <p>{html.escape(SITE_NAME)} publie des guides pratiques dedies a l'acoustique domestique et a la reduction du bruit en appartement.</p>
-      <h2>Notre ligne editoriale</h2>
-      <ul>
-        <li>Distinguer clairement l'isolation phonique (bloquer un bruit) de l'absorption acoustique (reduire la reverberation).</li>
-        <li>Proposer en priorite des solutions realistes pour les locataires et les budgets maitrises.</li>
-        <li>Signaler de maniere transparente l'usage d'outils d'assistance a la redaction et d'eventuels liens affilies.</li>
-      </ul>
-      <p>Contact : <a href="mailto:{html.escape(CONTACT_EMAIL)}">{html.escape(CONTACT_EMAIL)}</a></p>
-    </article>"""
-    (DOCS_DIR / "a-propos.html").write_text(
-        render_layout("A propos", f"Methodologie et contact - {SITE_NAME}", about_body, full_url("a-propos.html")),
-        encoding="utf-8",
-    )
+    # 4. Pages institutionnelles (URLs existantes conservees + page Credits)
+    static_pages = [
+        ("a-propos.html", "À propos & méthodologie", f"Ligne éditoriale, transparence IA et contact — {SITE_NAME}", "a-propos", render_about_page(SITE_NAME, CONTACT_EMAIL, url_for)),
+        ("mentions-legales.html", "Mentions légales", f"Mentions légales et transparence — {SITE_NAME}", "", render_legal_page(SITE_NAME, OWNER_NAME, CONTACT_EMAIL, url_for)),
+        ("confidentialite.html", "Politique de confidentialité (RGPD)", f"Protection des données personnelles — {SITE_NAME}", "", render_privacy_page(SITE_NAME, CONTACT_EMAIL, GOATCOUNTER_CODE, url_for)),
+        ("credits.html", "Crédits photographiques", f"Attribution des photographies libres de droits Pixabay — {SITE_NAME}", "", render_credits_page(manifest_items, url_for)),
+    ]
+    for fname, ptitle, pdesc, nav_key, pbody in static_pages:
+        pcanon = full_url(fname)
+        (DOCS_DIR / fname).write_text(
+            render_layout(
+                title=ptitle,
+                description=pdesc,
+                body_html=pbody,
+                canonical=pcanon,
+                og_image=default_og_image,
+                site_name=SITE_NAME,
+                site_tagline=SITE_TAGLINE,
+                base_path=BASE_PATH,
+                url_for=url_for,
+                active_nav=nav_key,
+                goatcounter_code=GOATCOUNTER_CODE,
+            ),
+            encoding="utf-8",
+        )
+        sitemap_urls.append((pcanon, today_iso))
 
-    legal_body = f"""<article class="post">
-      <h1>Mentions legales</h1>
-      <p><strong>Editeur du site :</strong> {html.escape(OWNER_NAME)}</p>
-      <p><strong>Contact :</strong> {html.escape(CONTACT_EMAIL)}</p>
-      <p><strong>Hebergement :</strong> GitHub Pages &mdash; GitHub Inc., 88 Colin P Kelly Jr St, San Francisco, CA 94107, Etats-Unis.</p>
-      <h2>Liens affilies et transparence</h2>
-      <p>Ce site peut contenir des liens affilies vers des marchands partenaires. En tant que partenaire, l'editeur peut percevoir une commission sur les achats eligibles, sans surcout pour le lecteur.</p>
-      <h2>Responsabilite</h2>
-      <p>Les informations publiees sont fournies a titre indicatif et ne remplacent pas le diagnostic d'un acousticien qualifie ni les regles de votre bail ou reglement de copropriete.</p>
-    </article>"""
-    (DOCS_DIR / "mentions-legales.html").write_text(
-        render_layout("Mentions legales", f"Mentions legales - {SITE_NAME}", legal_body, full_url("mentions-legales.html")),
-        encoding="utf-8",
-    )
-
-    privacy_body = f"""<article class="post">
-      <h1>Politique de confidentialite (RGPD)</h1>
-      <p>Ce site statique ne depose aucun cookie publicitaire ni traceur tiers par defaut et ne collecte aucune donnee personnelle via formulaire.</p>
-      <p>Si vous nous contactez par e-mail ({html.escape(CONTACT_EMAIL)}), votre adresse est utilisee uniquement pour repondre a votre demande. Conformement au RGPD, vous pouvez demander la suppression de tout echange par simple e-mail.</p>
-      <p>Lorsque vous cliquez sur un lien externe ou affilie, la politique de confidentialite du site marchand s'applique.</p>
-    </article>"""
-    (DOCS_DIR / "confidentialite.html").write_text(
-        render_layout("Confidentialite", f"Politique de confidentialite - {SITE_NAME}", privacy_body, full_url("confidentialite.html")),
-        encoding="utf-8",
-    )
-
-    not_found_body = f"""<article class="post">
-      <h1>Page introuvable (404)</h1>
-      <p>La page demandee n'existe pas ou a ete deplacee.</p>
-      <p><a class="btn-link" href="{url_for('')}">Retour a l'accueil</a></p>
-    </article>"""
+    not_found_body = f"""<section class="page-banner">
+      <div class="container">
+        <h1>Page introuvable (404)</h1>
+        <p>La page demandée n’existe pas ou a été déplacée.</p>
+        <p style="margin-top:24px;"><a class="btn-accent" href="{url_for('')}">Retour à l’accueil &rarr;</a></p>
+      </div>
+    </section>"""
     (DOCS_DIR / "404.html").write_text(
-        render_layout("Page introuvable", "Erreur 404", not_found_body, full_url("404.html")),
+        render_layout(
+            title="Page introuvable",
+            description="Erreur 404 — Page introuvable",
+            body_html=not_found_body,
+            canonical=full_url("404.html"),
+            og_image=default_og_image,
+            site_name=SITE_NAME,
+            site_tagline=SITE_TAGLINE,
+            base_path=BASE_PATH,
+            url_for=url_for,
+            goatcounter_code=GOATCOUNTER_CODE,
+        ),
         encoding="utf-8",
     )
 
+    # 5. sitemap.xml
     url_entries = "\n".join(
         f"  <url><loc>{html.escape(u)}</loc><lastmod>{html.escape(d)}</lastmod></url>"
         for u, d in sitemap_urls
@@ -578,34 +615,49 @@ def build_all() -> None:
 """
     (DOCS_DIR / "sitemap.xml").write_text(sitemap_xml, encoding="utf-8")
 
-    robots_txt = f"User-agent: *\nAllow: /\n\nSitemap: {full_url('sitemap.xml')}\n"
-    (DOCS_DIR / "robots.txt").write_text(robots_txt, encoding="utf-8")
+    # 6. robots.txt
+    (DOCS_DIR / "robots.txt").write_text(
+        f"User-agent: *\nAllow: /\n\nSitemap: {full_url('sitemap.xml')}\n",
+        encoding="utf-8",
+    )
 
+    # 7. rss.xml (valide RSS 2.0 avec dates RFC 2822)
+    now_rfc = format_datetime(datetime.now(timezone.utc))
     rss_items = []
     for p in posts[:20]:
         link = full_url(f"articles/{p['slug']}.html")
+        pub_str = p.get("published_at", today_iso)
+        try:
+            pub_dt = datetime.strptime(pub_str, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+            pub_rfc = format_datetime(pub_dt)
+        except Exception:
+            pub_rfc = now_rfc
         rss_items.append(
             f"""    <item>
       <title>{html.escape(p['title'])}</title>
       <link>{html.escape(link)}</link>
-      <guid>{html.escape(link)}</guid>
+      <guid isPermaLink="true">{html.escape(link)}</guid>
+      <pubDate>{html.escape(pub_rfc)}</pubDate>
       <description>{html.escape(p.get('summary', ''))}</description>
     </item>"""
         )
+
     rss_xml = f"""<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>{html.escape(SITE_NAME)}</title>
     <link>{html.escape(full_url(''))}</link>
+    <atom:link href="{html.escape(full_url('rss.xml'))}" rel="self" type="application/rss+xml"/>
     <description>{html.escape(SITE_TAGLINE)}</description>
-    <language>fr</language>
-{''.join(rss_items)}
+    <language>fr-FR</language>
+    <lastBuildDate>{html.escape(now_rfc)}</lastBuildDate>
+{"".join(rss_items)}
   </channel>
 </rss>
 """
     (DOCS_DIR / "rss.xml").write_text(rss_xml, encoding="utf-8")
 
-    print(f"[OK] Site statique genere dans {DOCS_DIR} ({len(posts)} article(s) publie(s)).")
+    print(f"[OK] Site premium généré dans {DOCS_DIR} ({len(posts)} article(s) publié(s), {len(sitemap_urls)} URLs au sitemap).")
 
 
 if __name__ == "__main__":

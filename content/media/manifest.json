@@ -1,0 +1,175 @@
+{
+  "items": {
+    "hero-home": {
+      "pexels_id": 1336497,
+      "photographer": "Monoar_CGI_Artist",
+      "photographer_url": "https://pixabay.com/users/Monoar_CGI_Artist-2240009/",
+      "pexels_url": "https://pixabay.com/photos/room-interior-showpiece-design-1336497/",
+      "alt": "Intérieur d’appartement minimaliste et lumineux évoquant le calme acoustique",
+      "files": {
+        "main": {
+          "filename": "hero-home.webp",
+          "width": 1600,
+          "height": 960
+        },
+        "-sm": {
+          "filename": "hero-home-sm.webp",
+          "width": 800,
+          "height": 480
+        }
+      }
+    },
+    "cat-solutions-locataires": {
+      "pexels_id": 2181947,
+      "photographer": "Pexels",
+      "photographer_url": "https://pixabay.com/users/Pexels-2286921/",
+      "pexels_url": "https://pixabay.com/photos/chairs-floor-furniture-indoors-2181947/",
+      "alt": "Salon d’appartement calme et lumineux à l’aménagement épuré",
+      "files": {
+        "main": {
+          "filename": "cat-solutions-locataires.webp",
+          "width": 1200,
+          "height": 720
+        },
+        "-card": {
+          "filename": "cat-solutions-locataires-card.webp",
+          "width": 640,
+          "height": 384
+        }
+      }
+    },
+    "cat-isolation-portes-fenetres": {
+      "pexels_id": 581073,
+      "photographer": "VinnyCiro",
+      "photographer_url": "https://pixabay.com/users/VinnyCiro-219264/",
+      "pexels_url": "https://pixabay.com/photos/living-room-victorian-historic-581073/",
+      "alt": "Fenêtre d’appartement équipée de rideaux épais laissant passer la lumière naturelle",
+      "files": {
+        "main": {
+          "filename": "cat-isolation-portes-fenetres.webp",
+          "width": 1200,
+          "height": 720
+        },
+        "-card": {
+          "filename": "cat-isolation-portes-fenetres-card.webp",
+          "width": 640,
+          "height": 384
+        }
+      }
+    },
+    "cat-murs-plafonds-sols": {
+      "pexels_id": 3107041,
+      "photographer": "PIRO4D",
+      "photographer_url": "https://pixabay.com/users/PIRO4D-2707530/",
+      "pexels_url": "https://pixabay.com/photos/lifestyle-bedroom-reside-3107041/",
+      "alt": "Pièce d’appartement avec parquet et tapis épais favorisant le confort acoustique",
+      "files": {
+        "main": {
+          "filename": "cat-murs-plafonds-sols.webp",
+          "width": 1200,
+          "height": 720
+        },
+        "-card": {
+          "filename": "cat-murs-plafonds-sols-card.webp",
+          "width": 640,
+          "height": 384
+        }
+      }
+    },
+    "cat-acoustique-teletravail": {
+      "pexels_id": 620817,
+      "photographer": "Firmbee",
+      "photographer_url": "https://pixabay.com/users/Firmbee-663163/",
+      "pexels_url": "https://pixabay.com/photos/office-notes-notepad-entrepreneur-620817/",
+      "alt": "Bureau de télétravail épuré dans un appartement calme",
+      "files": {
+        "main": {
+          "filename": "cat-acoustique-teletravail.webp",
+          "width": 1200,
+          "height": 720
+        },
+        "-card": {
+          "filename": "cat-acoustique-teletravail-card.webp",
+          "width": 640,
+          "height": 384
+        }
+      }
+    },
+    "cat-equipements-mesure": {
+      "pexels_id": 2303851,
+      "photographer": "LUM3N",
+      "photographer_url": "https://pixabay.com/users/LUM3N-1066559/",
+      "pexels_url": "https://pixabay.com/photos/workplace-office-desk-keyboard-2303851/",
+      "alt": "Casque audio minimaliste posé sur un bureau moderne",
+      "files": {
+        "main": {
+          "filename": "cat-equipements-mesure.webp",
+          "width": 1200,
+          "height": 720
+        },
+        "-card": {
+          "filename": "cat-equipements-mesure-card.webp",
+          "width": 640,
+          "height": 384
+        }
+      }
+    },
+    "post-insonoriser-porte-entree-appartement-sans-travaux": {
+      "pexels_id": 1655783,
+      "photographer": "ninocare",
+      "photographer_url": "https://pixabay.com/users/ninocare-3266770/",
+      "pexels_url": "https://pixabay.com/photos/books-shelves-door-entrance-1655783/",
+      "alt": "Porte d’entrée en bois dans un appartement moderne — illustration pour « Insonoriser une porte d'entrée d'appartement sans travaux : guide d'ingénieur acoustique »",
+      "files": {
+        "main": {
+          "filename": "post-insonoriser-porte-entree-appartement-sans-travaux.webp",
+          "width": 1200,
+          "height": 720
+        },
+        "-card": {
+          "filename": "post-insonoriser-porte-entree-appartement-sans-travaux-card.webp",
+          "width": 640,
+          "height": 384
+        }
+      }
+    },
+    "post-isolation-vs-absorption-acoustique-difference-appartement": {
+      "pexels_id": 2155376,
+      "photographer": "ErikaWittlieb",
+      "photographer_url": "https://pixabay.com/users/ErikaWittlieb-427626/",
+      "pexels_url": "https://pixabay.com/photos/living-room-chair-sofa-couch-home-2155376/",
+      "alt": "Salon minimaliste doté d’un tapis dense sur parquet — illustration pour « Différence isolation phonique et absorption acoustique : stopper le gaspillage »",
+      "files": {
+        "main": {
+          "filename": "post-isolation-vs-absorption-acoustique-difference-appartement.webp",
+          "width": 1200,
+          "height": 720
+        },
+        "-card": {
+          "filename": "post-isolation-vs-absorption-acoustique-difference-appartement-card.webp",
+          "width": 640,
+          "height": 384
+        }
+      }
+    },
+    "post-supprimer-echo-bureau-teletravail-petit-budget": {
+      "pexels_id": 1730939,
+      "photographer": "markusspiske",
+      "photographer_url": "https://pixabay.com/users/markusspiske-670330/",
+      "pexels_url": "https://pixabay.com/photos/office-macbook-iphone-apple-laptop-1730939/",
+      "alt": "Poste de télétravail sobre et organisé dans une pièce calme — illustration pour « Supprimer l'écho dans son bureau de télétravail à petit prix »",
+      "files": {
+        "main": {
+          "filename": "post-supprimer-echo-bureau-teletravail-petit-budget.webp",
+          "width": 1200,
+          "height": 720
+        },
+        "-card": {
+          "filename": "post-supprimer-echo-bureau-teletravail-petit-budget-card.webp",
+          "width": 640,
+          "height": 384
+        }
+      }
+    }
+  }
+}
