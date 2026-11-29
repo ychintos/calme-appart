@@ -19,23 +19,140 @@ TOPICS_FILE = BASE_DIR / "config" / "topics_queue.json"
 POSTS_DIR = BASE_DIR / "content" / "posts"
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
-AI_MODEL = os.getenv("AI_MODEL", "gemini-2.5-flash").strip()
+AI_MODEL = os.getenv("AI_MODEL", "").strip()
 AUTO_PUBLISH = os.getenv("AUTO_PUBLISH", "true").strip().lower() == "true"
 ENABLE_AI_REVIEW = os.getenv("ENABLE_AI_REVIEW", "true").strip().lower() == "true"
 VALID_PRODUCT_TYPES = {"rideaux", "joints", "panneaux", "tapis", "casques", "sonometres"}
 
+_DISCOVERED_MODELS: list[str] | None = None
+_ACTIVE_MODEL: str | None = None
 
-def call_gemini_json(prompt: str, max_retries: int = 4, temperature: float = 0.6) -> dict:
+
+def _model_sort_key(name: str) -> tuple:
+    low = name.lower()
+    if "flash" in low and "lite" not in low:
+        tier = 0
+    elif "flash" in low:
+        tier = 1
+    elif "pro" in low:
+        tier = 2
+    else:
+        tier = 3
+
+    is_latest = 1 if low.endswith("-latest") else 0
+    match = re.search(r"gemini-(\d+)(?:\.(\d+))?", low)
+    major = int(match.group(1)) if match else 0
+    minor = int(match.group(2)) if (match and match.group(2)) else 0
+    is_unstable = 1 if any(tag in low for tag in ("exp", "preview", "experimental")) else 0
+    return (tier, -is_latest, -major, -minor, is_unstable, low)
+
+
+def discover_gemini_models() -> list[str]:
     if not GEMINI_API_KEY:
         raise RuntimeError(
             "GEMINI_API_KEY est absente dans .env. Ajoutez votre cle Google AI Studio avant de generer."
         )
 
-    models_to_try = []
-    for m in (AI_MODEL, "gemini-2.5-flash", "gemini-2.5-flash-lite"):
-        if m and m not in models_to_try:
-            models_to_try.append(m)
+    url = "https://generativelanguage.googleapis.com/v1beta/models"
+    headers = {"x-goog-api-key": GEMINI_API_KEY}
+    excluded = (
+        "embedding", "imagen", "veo", "tts", "audio", "robotics",
+        "computer-use", "deep-research", "live", "aqa", "image",
+        "vision", "gemma", "learnlm", "nano", "dialog",
+    )
+    found: list[str] = []
+    page_token = None
 
+    try:
+        for _ in range(5):
+            params = {"pageSize": 100}
+            if page_token:
+                params["pageToken"] = page_token
+            resp = requests.get(url, headers=headers, params=params, timeout=30)
+            if resp.status_code in (401, 403) or (
+                resp.status_code == 400 and ("API_KEY_INVALID" in resp.text or "API key not valid" in resp.text)
+            ):
+                raise RuntimeError(
+                    f"Cle API Gemini refusee ({resp.status_code}) : verifiez votre cle dans .env. Detail : {resp.text[:250]}"
+                )
+            resp.raise_for_status()
+            payload = resp.json()
+            for model in payload.get("models", []):
+                methods = model.get("supportedGenerationMethods", [])
+                if "generateContent" not in methods:
+                    continue
+                name = str(model.get("name", "")).removeprefix("models/").strip()
+                low = name.lower()
+                if not low.startswith("gemini-"):
+                    continue
+                if any(bad in low for bad in excluded):
+                    continue
+                if name not in found:
+                    found.append(name)
+            page_token = payload.get("nextPageToken")
+            if not page_token:
+                break
+    except RuntimeError:
+        raise
+    except Exception as exc:
+        print(f"[API] Impossible de lister les modeles automatiquement ({exc}).", file=sys.stderr)
+        return []
+
+    found.sort(key=_model_sort_key)
+    return found
+
+
+def get_models_to_try() -> list[str]:
+    global _DISCOVERED_MODELS
+    if _DISCOVERED_MODELS is None:
+        _DISCOVERED_MODELS = discover_gemini_models()
+
+    ordered: list[str] = []
+    if _ACTIVE_MODEL:
+        ordered.append(_ACTIVE_MODEL)
+    if _DISCOVERED_MODELS:
+        if AI_MODEL and AI_MODEL in _DISCOVERED_MODELS and AI_MODEL not in ordered:
+            ordered.append(AI_MODEL)
+        for m in _DISCOVERED_MODELS:
+            if m not in ordered:
+                ordered.append(m)
+    else:
+        for m in (AI_MODEL, "gemini-flash-latest", "gemini-3-flash", "gemini-2.5-flash"):
+            if m and m not in ordered:
+                ordered.append(m)
+    return ordered[:6]
+
+
+def detect_and_save_best_model() -> str:
+    models = discover_gemini_models()
+    if not models:
+        raise RuntimeError(
+            "Aucun modele Gemini compatible avec generateContent n'a ete trouve pour votre cle API."
+        )
+    best = models[0]
+    print(f"[OK] {len(models)} modele(s) disponible(s) detecte(s) : {', '.join(models[:6])}")
+    print(f"[OK] Meilleur modele retenu automatiquement : {best}")
+
+    env_path = BASE_DIR / ".env"
+    if env_path.exists():
+        text = env_path.read_text(encoding="utf-8")
+        if re.search(r"(?m)^AI_MODEL=.*$", text):
+            text = re.sub(r"(?m)^AI_MODEL=.*$", f"AI_MODEL={best}", text)
+        else:
+            text = text.rstrip() + f"\nAI_MODEL={best}\n"
+        env_path.write_text(text, encoding="utf-8")
+        print(f"[OK] AI_MODEL={best} enregistre dans .env")
+    return best
+
+
+def call_gemini_json(prompt: str, max_retries: int = 3, temperature: float = 0.6) -> dict:
+    global _ACTIVE_MODEL
+    if not GEMINI_API_KEY:
+        raise RuntimeError(
+            "GEMINI_API_KEY est absente dans .env. Ajoutez votre cle Google AI Studio avant de generer."
+        )
+
+    models_to_try = get_models_to_try()
     headers = {
         "Content-Type": "application/json",
         "x-goog-api-key": GEMINI_API_KEY,
@@ -48,30 +165,42 @@ def call_gemini_json(prompt: str, max_retries: int = 4, temperature: float = 0.6
         },
     }
 
-    delays = [5, 15, 30, 60]
+    delays = [5, 15, 30]
     last_error = None
 
     for model_name in models_to_try:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
         for attempt in range(max_retries):
             try:
-                resp = requests.post(url, headers=headers, json=payload, timeout=90)
+                resp = requests.post(url, headers=headers, json=payload, timeout=120)
+                if resp.status_code in (401, 403):
+                    raise RuntimeError(
+                        f"Cle API Gemini refusee ({resp.status_code}) : verifiez votre cle. Detail : {resp.text[:250]}"
+                    )
+                if resp.status_code == 400:
+                    if "API_KEY_INVALID" in resp.text or "API key not valid" in resp.text:
+                        raise RuntimeError(
+                            f"Cle API Gemini invalide (400) : verifiez votre cle dans .env. Detail : {resp.text[:250]}"
+                        )
+                    print(f"[API] Modele {model_name} incompatible (400), essai du modele suivant...", file=sys.stderr)
+                    last_error = f"400 sur {model_name}: {resp.text[:180]}"
+                    break
                 if resp.status_code == 404:
                     print(f"[API] Modele {model_name} indisponible (404), essai du modele suivant...", file=sys.stderr)
                     last_error = f"Modele {model_name} introuvable (404)"
                     break
-                if resp.status_code in (400, 401, 403):
-                    raise RuntimeError(
-                        f"Erreur API Gemini ({resp.status_code}) : verifiez votre cle API. Detail : {resp.text[:300]}"
-                    )
                 if resp.status_code in (429, 500, 502, 503, 504):
-                    wait_s = delays[min(attempt, len(delays) - 1)]
-                    print(
-                        f"[API] Code {resp.status_code} (quota ou serveur occupe). Nouvelle tentative dans {wait_s}s...",
-                        file=sys.stderr,
-                    )
-                    time.sleep(wait_s)
-                    continue
+                    last_error = f"Code HTTP {resp.status_code} sur {model_name}"
+                    if attempt < max_retries - 1:
+                        wait_s = delays[min(attempt, len(delays) - 1)]
+                        print(
+                            f"[API] Code {resp.status_code} sur {model_name}. Nouvelle tentative dans {wait_s}s...",
+                            file=sys.stderr,
+                        )
+                        time.sleep(wait_s)
+                        continue
+                    print(f"[API] Quota ou serveur sature sur {model_name}, essai du modele suivant...", file=sys.stderr)
+                    break
 
                 resp.raise_for_status()
                 data = resp.json()
@@ -80,10 +209,25 @@ def call_gemini_json(prompt: str, max_retries: int = 4, temperature: float = 0.6
                     raise RuntimeError(f"Reponse Gemini sans candidat exploitable : {str(data)[:300]}")
 
                 parts = candidates[0].get("content", {}).get("parts", [])
-                raw_text = "".join(p.get("text", "") for p in parts).strip()
+                text_parts = [p.get("text", "") for p in parts if p.get("text") and not p.get("thought")]
+                if not text_parts:
+                    text_parts = [p.get("text", "") for p in parts if p.get("text")]
+                raw_text = "".join(text_parts).strip()
                 raw_text = re.sub(r"^```(?:json)?\s*", "", raw_text)
                 raw_text = re.sub(r"\s*```$", "", raw_text)
-                return json.loads(raw_text, strict=False)
+
+                try:
+                    parsed = json.loads(raw_text, strict=False)
+                except json.JSONDecodeError:
+                    start = raw_text.find("{")
+                    end = raw_text.rfind("}")
+                    if start != -1 and end != -1 and end > start:
+                        parsed = json.loads(raw_text[start : end + 1], strict=False)
+                    else:
+                        raise
+
+                _ACTIVE_MODEL = model_name
+                return parsed
 
             except (requests.RequestException, json.JSONDecodeError) as exc:
                 last_error = exc
@@ -94,7 +238,7 @@ def call_gemini_json(prompt: str, max_retries: int = 4, temperature: float = 0.6
                 else:
                     break
 
-    raise RuntimeError(f"Echec de l'appel Gemini : {last_error}")
+    raise RuntimeError(f"Echec de l'appel Gemini sur tous les modeles testes : {last_error}")
 
 
 def validate_article_payload(data: dict) -> list[str]:
@@ -265,7 +409,7 @@ def generate_next_article() -> Path | None:
     next_topic["generated_at"] = now_iso
     save_topics(topics)
 
-    print(f"[OK] Article cree : {out_file.name} ({word_count} mots, statut={article_record['status']})")
+    print(f"[OK] Article cree : {out_file.name} ({word_count} mots, modele={_ACTIVE_MODEL}, statut={article_record['status']})")
     return out_file
 
 
@@ -336,8 +480,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Generateur d'articles via Gemini API")
     parser.add_argument("--count", type=int, default=1, help="Nombre de nouveaux articles a generer")
     parser.add_argument("--refresh", action="store_true", help="Actualiser l'article le plus ancien")
+    parser.add_argument("--detect-model", action="store_true", help="Detecter et enregistrer le meilleur modele actif")
     parser.add_argument("--pause", type=int, default=6, help="Pause en secondes entre deux appels API")
     args = parser.parse_args()
+
+    if args.detect_model:
+        detect_and_save_best_model()
+        return
 
     if args.refresh:
         min_age = int(os.getenv("REFRESH_MIN_AGE_DAYS", "45"))

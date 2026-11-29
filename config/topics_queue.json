@@ -6,8 +6,12 @@
     "category": "solutions-locataires",
     "category_label": "Solutions locataires",
     "target_keyword": "difference isolation phonique et absorption acoustique",
-    "product_types": ["panneaux", "joints"],
-    "status": "pending"
+    "product_types": [
+      "panneaux",
+      "joints"
+    ],
+    "status": "done",
+    "generated_at": "2026-11-29"
   },
   {
     "id": 2,
@@ -16,8 +20,12 @@
     "category": "isolation-portes-fenetres",
     "category_label": "Portes et fenetres",
     "target_keyword": "insonoriser porte entree appartement locataire",
-    "product_types": ["joints", "rideaux"],
-    "status": "pending"
+    "product_types": [
+      "joints",
+      "rideaux"
+    ],
+    "status": "done",
+    "generated_at": "2026-11-29"
   },
   {
     "id": 3,
@@ -26,8 +34,12 @@
     "category": "acoustique-teletravail",
     "category_label": "Teletravail et echo",
     "target_keyword": "supprimer echo bureau teletravail",
-    "product_types": ["panneaux", "tapis"],
-    "status": "pending"
+    "product_types": [
+      "panneaux",
+      "tapis"
+    ],
+    "status": "done",
+    "generated_at": "2026-11-29"
   },
   {
     "id": 4,
@@ -36,7 +48,10 @@
     "category": "isolation-portes-fenetres",
     "category_label": "Portes et fenetres",
     "target_keyword": "rideau acoustique efficacite reelle",
-    "product_types": ["rideaux", "sonometres"],
+    "product_types": [
+      "rideaux",
+      "sonometres"
+    ],
     "status": "pending"
   },
   {
@@ -46,7 +61,10 @@
     "category": "murs-plafonds-sols",
     "category_label": "Murs, plafonds et sols",
     "target_keyword": "reduire bruit de pas voisin du dessus",
-    "product_types": ["casques", "sonometres"],
+    "product_types": [
+      "casques",
+      "sonometres"
+    ],
     "status": "pending"
   },
   {
@@ -56,7 +74,9 @@
     "category": "isolation-portes-fenetres",
     "category_label": "Portes et fenetres",
     "target_keyword": "joint acoustique fenetre bruit rue",
-    "product_types": ["joints"],
+    "product_types": [
+      "joints"
+    ],
     "status": "pending"
   },
   {
@@ -66,7 +86,10 @@
     "category": "isolation-portes-fenetres",
     "category_label": "Portes et fenetres",
     "target_keyword": "isoler caisson volet roulant bruit",
-    "product_types": ["joints", "sonometres"],
+    "product_types": [
+      "joints",
+      "sonometres"
+    ],
     "status": "pending"
   },
   {
@@ -76,7 +99,9 @@
     "category": "equipements-mesure",
     "category_label": "Equipements et mesure",
     "target_keyword": "mesurer bruit appartement decibels",
-    "product_types": ["sonometres"],
+    "product_types": [
+      "sonometres"
+    ],
     "status": "pending"
   },
   {
@@ -86,7 +111,9 @@
     "category": "murs-plafonds-sols",
     "category_label": "Murs, plafonds et sols",
     "target_keyword": "mousse acoustique isolation voisins",
-    "product_types": ["panneaux"],
+    "product_types": [
+      "panneaux"
+    ],
     "status": "pending"
   },
   {
@@ -96,7 +123,10 @@
     "category": "acoustique-teletravail",
     "category_label": "Teletravail et echo",
     "target_keyword": "ameliorer acoustique visioconference maison",
-    "product_types": ["panneaux", "tapis"],
+    "product_types": [
+      "panneaux",
+      "tapis"
+    ],
     "status": "pending"
   },
   {
@@ -106,7 +136,9 @@
     "category": "murs-plafonds-sols",
     "category_label": "Murs, plafonds et sols",
     "target_keyword": "reduire bruit vibration lave linge appartement",
-    "product_types": ["tapis"],
+    "product_types": [
+      "tapis"
+    ],
     "status": "pending"
   },
   {
@@ -116,7 +148,11 @@
     "category": "solutions-locataires",
     "category_label": "Solutions locataires",
     "target_keyword": "insonoriser chambre locataire petit budget",
-    "product_types": ["joints", "rideaux", "tapis"],
+    "product_types": [
+      "joints",
+      "rideaux",
+      "tapis"
+    ],
     "status": "pending"
   },
   {
@@ -126,7 +162,10 @@
     "category": "solutions-locataires",
     "category_label": "Solutions locataires",
     "target_keyword": "isoler mur mitoyen sans percer locataire",
-    "product_types": ["panneaux", "rideaux"],
+    "product_types": [
+      "panneaux",
+      "rideaux"
+    ],
     "status": "pending"
   },
   {
@@ -136,7 +175,9 @@
     "category": "equipements-mesure",
     "category_label": "Equipements et mesure",
     "target_keyword": "bouchons oreilles ou casque reduction de bruit",
-    "product_types": ["casques"],
+    "product_types": [
+      "casques"
+    ],
     "status": "pending"
   },
   {
@@ -146,7 +187,9 @@
     "category": "isolation-portes-fenetres",
     "category_label": "Portes et fenetres",
     "target_keyword": "entree air acoustique fenetre bruit",
-    "product_types": ["joints"],
+    "product_types": [
+      "joints"
+    ],
     "status": "pending"
   },
   {
@@ -156,7 +199,10 @@
     "category": "murs-plafonds-sols",
     "category_label": "Murs, plafonds et sols",
     "target_keyword": "bibliotheque isolation phonique mur mitoyen",
-    "product_types": ["panneaux", "tapis"],
+    "product_types": [
+      "panneaux",
+      "tapis"
+    ],
     "status": "pending"
   },
   {
@@ -166,7 +212,9 @@
     "category": "murs-plafonds-sols",
     "category_label": "Murs, plafonds et sols",
     "target_keyword": "sous couche tapis acoustique parquet",
-    "product_types": ["tapis"],
+    "product_types": [
+      "tapis"
+    ],
     "status": "pending"
   },
   {
@@ -176,7 +224,9 @@
     "category": "equipements-mesure",
     "category_label": "Equipements et mesure",
     "target_keyword": "panneau tasseaux bois acoustique efficacite",
-    "product_types": ["panneaux"],
+    "product_types": [
+      "panneaux"
+    ],
     "status": "pending"
   },
   {
@@ -186,7 +236,10 @@
     "category": "solutions-locataires",
     "category_label": "Solutions locataires",
     "target_keyword": "bruit brun ou bruit rose pour dormir",
-    "product_types": ["casques", "sonometres"],
+    "product_types": [
+      "casques",
+      "sonometres"
+    ],
     "status": "pending"
   },
   {
@@ -196,7 +249,10 @@
     "category": "acoustique-teletravail",
     "category_label": "Teletravail et echo",
     "target_keyword": "insonoriser porte interieure bureau teletravail",
-    "product_types": ["joints", "rideaux"],
+    "product_types": [
+      "joints",
+      "rideaux"
+    ],
     "status": "pending"
   },
   {
@@ -206,7 +262,11 @@
     "category": "murs-plafonds-sols",
     "category_label": "Murs, plafonds et sols",
     "target_keyword": "reduire reverberation salon carrelage",
-    "product_types": ["tapis", "rideaux", "panneaux"],
+    "product_types": [
+      "tapis",
+      "rideaux",
+      "panneaux"
+    ],
     "status": "pending"
   },
   {
@@ -216,7 +276,9 @@
     "category": "isolation-portes-fenetres",
     "category_label": "Portes et fenetres",
     "target_keyword": "comprendre indice rw vitrage acoustique",
-    "product_types": ["sonometres"],
+    "product_types": [
+      "sonometres"
+    ],
     "status": "pending"
   },
   {
@@ -226,7 +288,10 @@
     "category": "murs-plafonds-sols",
     "category_label": "Murs, plafonds et sols",
     "target_keyword": "reduire bruit tuyaux canalisation appartement",
-    "product_types": ["joints", "sonometres"],
+    "product_types": [
+      "joints",
+      "sonometres"
+    ],
     "status": "pending"
   },
   {
@@ -236,7 +301,9 @@
     "category": "solutions-locataires",
     "category_label": "Solutions locataires",
     "target_keyword": "fixer panneau acoustique sans percer locataire",
-    "product_types": ["panneaux"],
+    "product_types": [
+      "panneaux"
+    ],
     "status": "pending"
   },
   {
@@ -246,7 +313,10 @@
     "category": "acoustique-teletravail",
     "category_label": "Teletravail et echo",
     "target_keyword": "teletravail a deux petit appartement bruit",
-    "product_types": ["casques", "panneaux"],
+    "product_types": [
+      "casques",
+      "panneaux"
+    ],
     "status": "pending"
   },
   {
@@ -256,7 +326,9 @@
     "category": "acoustique-teletravail",
     "category_label": "Teletravail et echo",
     "target_keyword": "reduire bruit chaise bureau voisin dessous",
-    "product_types": ["tapis"],
+    "product_types": [
+      "tapis"
+    ],
     "status": "pending"
   },
   {
@@ -266,7 +338,10 @@
     "category": "equipements-mesure",
     "category_label": "Equipements et mesure",
     "target_keyword": "reduire bruit refrigerateur cuisine ouverte",
-    "product_types": ["tapis", "sonometres"],
+    "product_types": [
+      "tapis",
+      "sonometres"
+    ],
     "status": "pending"
   },
   {
@@ -276,7 +351,9 @@
     "category": "solutions-locataires",
     "category_label": "Solutions locataires",
     "target_keyword": "verifier isolation phonique visite appartement",
-    "product_types": ["sonometres"],
+    "product_types": [
+      "sonometres"
+    ],
     "status": "pending"
   },
   {
@@ -286,7 +363,10 @@
     "category": "equipements-mesure",
     "category_label": "Equipements et mesure",
     "target_keyword": "peinture anti bruit avis efficacite",
-    "product_types": ["panneaux", "rideaux"],
+    "product_types": [
+      "panneaux",
+      "rideaux"
+    ],
     "status": "pending"
   },
   {
@@ -296,7 +376,10 @@
     "category": "murs-plafonds-sols",
     "category_label": "Murs, plafonds et sols",
     "target_keyword": "bloquer basses musique voisin appartement",
-    "product_types": ["casques", "sonometres"],
+    "product_types": [
+      "casques",
+      "sonometres"
+    ],
     "status": "pending"
   }
 ]

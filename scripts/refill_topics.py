@@ -4,20 +4,17 @@ import argparse
 import json
 import os
 import re
-import sys
-import time
 import unicodedata
 from pathlib import Path
 
-import requests
 from dotenv import load_dotenv
+from generate_article import call_gemini_json
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
 TOPICS_FILE = BASE_DIR / "config" / "topics_queue.json"
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
-AI_MODEL = os.getenv("AI_MODEL", "gemini-2.5-flash").strip()
 
 VALID_CATEGORIES = {
     "solutions-locataires": "Solutions locataires",
@@ -34,60 +31,6 @@ def slugify(text: str) -> str:
     norm = norm.lower()
     norm = re.sub(r"[^a-z0-9]+", "-", norm).strip("-")
     return norm[:75].rstrip("-")
-
-
-def call_gemini_json(prompt: str, max_retries: int = 3) -> dict | list:
-    if not GEMINI_API_KEY:
-        raise RuntimeError("GEMINI_API_KEY absente dans .env.")
-
-    models_to_try = []
-    for m in (AI_MODEL, "gemini-2.5-flash", "gemini-2.5-flash-lite"):
-        if m and m not in models_to_try:
-            models_to_try.append(m)
-
-    headers = {
-        "Content-Type": "application/json",
-        "x-goog-api-key": GEMINI_API_KEY,
-    }
-    payload = {
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {
-            "temperature": 0.7,
-            "responseMimeType": "application/json",
-        },
-    }
-
-    delays = [5, 15, 30]
-    last_error = None
-
-    for model_name in models_to_try:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
-        for attempt in range(max_retries):
-            try:
-                resp = requests.post(url, headers=headers, json=payload, timeout=90)
-                if resp.status_code == 404:
-                    last_error = f"Modele {model_name} introuvable"
-                    break
-                if resp.status_code in (400, 401, 403):
-                    raise RuntimeError(f"Erreur API Gemini ({resp.status_code}) : {resp.text[:250]}")
-                if resp.status_code in (429, 500, 502, 503, 504):
-                    time.sleep(delays[min(attempt, len(delays) - 1)])
-                    continue
-                resp.raise_for_status()
-                data = resp.json()
-                parts = data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
-                raw_text = "".join(p.get("text", "") for p in parts).strip()
-                raw_text = re.sub(r"^```(?:json)?\s*", "", raw_text)
-                raw_text = re.sub(r"\s*```$", "", raw_text)
-                return json.loads(raw_text, strict=False)
-            except (requests.RequestException, json.JSONDecodeError) as exc:
-                last_error = exc
-                if attempt < max_retries - 1:
-                    time.sleep(delays[min(attempt, len(delays) - 1)])
-                else:
-                    break
-
-    raise RuntimeError(f"Echec Gemini lors du renouvellement de sujets : {last_error}")
 
 
 def refill_if_needed(min_pending: int = 5, batch_size: int = 12) -> int:
@@ -137,7 +80,7 @@ Retourne STRICTEMENT un objet JSON valide de cette forme :
 }}"""
 
     print(f"[REFILL] Stock bas ({pending_count} sujet(s) restant(s)). Generation de {batch_size} nouveaux sujets...")
-    res = call_gemini_json(prompt)
+    res = call_gemini_json(prompt, temperature=0.7)
     raw_topics = res.get("topics", []) if isinstance(res, dict) else res
     if not isinstance(raw_topics, list):
         print("[WARN] Reponse inattendue de Gemini pour les nouveaux sujets.")
