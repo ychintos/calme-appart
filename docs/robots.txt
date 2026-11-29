@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://exemple.github.io/calme-appart/sitemap.xml
+Sitemap: https://ychintos.github.io/calme-appart/sitemap.xml
