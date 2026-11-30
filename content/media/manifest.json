@@ -170,6 +170,25 @@
           "height": 384
         }
       }
+    },
+    "post-rideau-acoustique-efficacite-reelle-decibels": {
+      "pexels_id": 8198905,
+      "photographer": "lecreusois",
+      "photographer_url": "https://pixabay.com/users/lecreusois-25340/",
+      "pexels_url": "https://pixabay.com/photos/shutters-wall-window-facade-door-8198905/",
+      "alt": "Rideaux épais installés devant une fenêtre d’appartement — illustration pour « Rideau acoustique : efficacité réelle et décibels vérifiés »",
+      "files": {
+        "main": {
+          "filename": "post-rideau-acoustique-efficacite-reelle-decibels.webp",
+          "width": 1200,
+          "height": 720
+        },
+        "-card": {
+          "filename": "post-rideau-acoustique-efficacite-reelle-decibels-card.webp",
+          "width": 640,
+          "height": 384
+        }
+      }
     }
   }
 }
