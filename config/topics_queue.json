@@ -66,7 +66,8 @@
       "casques",
       "sonometres"
     ],
-    "status": "pending"
+    "status": "done",
+    "generated_at": "2026-12-01"
   },
   {
     "id": 6,
@@ -78,7 +79,8 @@
     "product_types": [
       "joints"
     ],
-    "status": "pending"
+    "status": "done",
+    "generated_at": "2026-12-01"
   },
   {
     "id": 7,
@@ -91,7 +93,8 @@
       "joints",
       "sonometres"
     ],
-    "status": "pending"
+    "status": "done",
+    "generated_at": "2026-12-01"
   },
   {
     "id": 8,

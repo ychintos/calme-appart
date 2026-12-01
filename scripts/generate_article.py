@@ -1,4 +1,9 @@
 from __future__ import annotations
+import sys as _qb_sys
+from pathlib import Path as _qb_Path
+if str(_qb_Path(__file__).resolve().parent) not in _qb_sys.path:
+    _qb_sys.path.insert(0, str(_qb_Path(__file__).resolve().parent))
+import quality_boost  # noqa: E402, F401
 
 import argparse
 import json

@@ -6,8 +6,26 @@
     <atom:link href="https://ychintos.github.io/calme-appart/rss.xml" rel="self" type="application/rss+xml"/>
     <description>Acoustique domestique et silence en appartement, fondes sur la physique</description>
     <language>fr-FR</language>
-    <lastBuildDate>Mon, 30 Nov 2026 18:56:21 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 01 Dec 2026 19:55:04 +0000</lastBuildDate>
     <item>
+      <title>Isoler un caisson de volet roulant : guide technique et pratique d&#x27;ingénierie acoustique</title>
+      <link>https://ychintos.github.io/calme-appart/articles/traiter-caisson-volet-roulant-bruit-exterieur.html</link>
+      <guid isPermaLink="true">https://ychintos.github.io/calme-appart/articles/traiter-caisson-volet-roulant-bruit-exterieur.html</guid>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Le caisson de volet roulant est le maillon faible de l&#x27;enveloppe acoustique d&#x27;une façade. Ce guide d&#x27;ingénieur détaille comment appliquer la loi de masse et l&#x27;étanchéité à l&#x27;air pour bloquer les nuisances sonores sans compromettre la ventilation. Temps de lecture estimé : 9 minutes.</description>
+    </item>    <item>
+      <title>Bruit de pas du voisin du dessus : diagnostic et solutions acoustiques réelles</title>
+      <link>https://ychintos.github.io/calme-appart/articles/reduire-bruits-pas-voisin-dessus-solutions-realistes.html</link>
+      <guid isPermaLink="true">https://ychintos.github.io/calme-appart/articles/reduire-bruits-pas-voisin-dessus-solutions-realistes.html</guid>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Les bruits de pas sont des bruits d&#x27;impact à basse fréquence (50–200 Hz) transmis par voie solidienne et flanquante à travers la structure du bâtiment. Ce guide rédigé par un ingénieur acousticien détaille les mécanismes physiques de propagation, vous propose une méthode de diagnostic rapide à exécuter chez vous, récapitule l&#x27;efficacité réelle des solutions par budget et vous guide pas à pas dans le traitement des transmissions structurales.</description>
+    </item>    <item>
+      <title>Joint acoustique EPDM : Optimiser l&#x27;étanchéité phonique de vos fenêtres</title>
+      <link>https://ychintos.github.io/calme-appart/articles/choisir-joint-epdm-fenetre-bruit-rue.html</link>
+      <guid isPermaLink="true">https://ychintos.github.io/calme-appart/articles/choisir-joint-epdm-fenetre-bruit-rue.html</guid>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 +0000</pubDate>
+      <description>L&#x27;étanchéité à l&#x27;air est le premier rempart contre la pollution sonore. Ce guide détaille l&#x27;utilisation des joints EPDM pour restaurer l&#x27;indice d&#x27;affaiblissement acoustique de vos menuiseries, avec un protocole de pose rigoureux et des conseils de sécurité vitaux.</description>
+    </item>    <item>
       <title>Rideau acoustique : efficacité réelle et décibels vérifiés</title>
       <link>https://ychintos.github.io/calme-appart/articles/rideau-acoustique-efficacite-reelle-decibels.html</link>
       <guid isPermaLink="true">https://ychintos.github.io/calme-appart/articles/rideau-acoustique-efficacite-reelle-decibels.html</guid>

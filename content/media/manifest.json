@@ -189,6 +189,63 @@
           "height": 384
         }
       }
+    },
+    "post-choisir-joint-epdm-fenetre-bruit-rue": {
+      "pexels_id": 1872196,
+      "photographer": "manbob86",
+      "photographer_url": "https://pixabay.com/users/manbob86-2516790/",
+      "pexels_url": "https://pixabay.com/photos/bedroom-cupboard-bed-room-sofa-1872196/",
+      "alt": "Rideaux épais installés devant une fenêtre d’appartement — illustration pour « Joint acoustique EPDM : Optimiser l'étanchéité phonique de vos fenêtres »",
+      "files": {
+        "main": {
+          "filename": "post-choisir-joint-epdm-fenetre-bruit-rue.webp",
+          "width": 1200,
+          "height": 720
+        },
+        "-card": {
+          "filename": "post-choisir-joint-epdm-fenetre-bruit-rue-card.webp",
+          "width": 640,
+          "height": 384
+        }
+      }
+    },
+    "post-reduire-bruits-pas-voisin-dessus-solutions-realistes": {
+      "pexels_id": 447484,
+      "photographer": "blickpixel",
+      "photographer_url": "https://pixabay.com/users/blickpixel-52945/",
+      "pexels_url": "https://pixabay.com/photos/couch-sofa-furniture-447484/",
+      "alt": "Salon minimaliste doté d’un tapis dense sur parquet — illustration pour « Bruit de pas du voisin du dessus : diagnostic et solutions acoustiques réelles »",
+      "files": {
+        "main": {
+          "filename": "post-reduire-bruits-pas-voisin-dessus-solutions-realistes.webp",
+          "width": 1200,
+          "height": 720
+        },
+        "-card": {
+          "filename": "post-reduire-bruits-pas-voisin-dessus-solutions-realistes-card.webp",
+          "width": 640,
+          "height": 384
+        }
+      }
+    },
+    "post-traiter-caisson-volet-roulant-bruit-exterieur": {
+      "pexels_id": 8431870,
+      "photographer": "Albertfotofilms",
+      "photographer_url": "https://pixabay.com/users/Albertfotofilms-11437400/",
+      "pexels_url": "https://pixabay.com/photos/window-pillows-candles-lights-cozy-8431870/",
+      "alt": "Rideaux épais installés devant une fenêtre d’appartement — illustration pour « Isoler un caisson de volet roulant : guide technique et pratique d'ingénierie acoustique »",
+      "files": {
+        "main": {
+          "filename": "post-traiter-caisson-volet-roulant-bruit-exterieur.webp",
+          "width": 1200,
+          "height": 720
+        },
+        "-card": {
+          "filename": "post-traiter-caisson-volet-roulant-bruit-exterieur-card.webp",
+          "width": 640,
+          "height": 384
+        }
+      }
     }
   }
 }
